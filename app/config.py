@@ -1,0 +1,23 @@
+"""Reads settings from the environment or the .env file."""
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+
+@dataclass(frozen=True)
+class Settings:
+    gemini_api_key: str = field(repr=False)  # keeps the key out of logs
+    resident_model: str
+
+
+def load_settings() -> Settings:
+    load_dotenv(PROJECT_ROOT / ".env")
+    return Settings(
+        gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
+        resident_model=os.getenv("RESIDENT_MODEL", "").strip() or "gemini-3.1-flash-lite",
+    )

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Margaret Care Simulator</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main>
+    <section id="welcome">
+      <h1>Practise with Margaret</h1>
+      <p>Margaret is 82, lives in a care home and doesn't want a shower. Talk to her as you would in real life.</p>
+      <p class="note">She is fictional and played by an AI. Don't use real names or details about real people.</p>
+      <label for="accent">Your English accent</label>
+      <select id="accent">
+        <option value="en-IN">India</option>
+        <option value="en-AU">Australia</option>
+        <option value="en-GB">United Kingdom</option>
+        <option value="en-US">United States</option>
+      </select>
+      <button id="start" class="primary">Knock on her door</button>
+    </section>
+
+    <section id="conversation" hidden>
+      <h1>Margaret</h1>
+      <p id="caption" aria-live="polite"></p>
+      <p id="heard"></p>
+      <button id="mic" class="primary"></button>
+      <form id="typed">
+        <label for="message">Or type instead</label>
+        <div class="row">
+          <input id="message" maxlength="1000" autocomplete="off">
+          <button id="send">Send</button>
+        </div>
+      </form>
+    </section>
+
+    <p id="problem" role="alert"></p>
+  </main>
+</body>
+</html>

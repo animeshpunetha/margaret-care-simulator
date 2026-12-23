@@ -1,0 +1,60 @@
+# Margaret Care Simulator
+
+A voice prototype where a care student practises a difficult conversation with Margaret, a fictional 82-year-old resident with mild memory loss who doesn't want a shower.
+
+**Status:** Phase 2 of 6. You can talk to Margaret, and she reacts to how you treat her. See `plan.md` for what comes next.
+
+## Run it
+
+You need Python 3.11 or newer, Google Chrome or Microsoft Edge, and a [Gemini API key](https://aistudio.google.com).
+
+**Windows (Command Prompt)**
+
+```
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+copy .env.example .env
+```
+
+**Mac or Linux**
+
+```
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+Open `.env`, put your key after `GEMINI_API_KEY=`, save it, then run:
+
+```
+uvicorn app.main:create_app --factory
+```
+
+Open http://localhost:8000 and allow the microphone. Edge usually has more natural voices than Chrome.
+
+The terminal shows how each turn changed Margaret's trust. It never shows what was said.
+
+## Run the tests
+
+They use a fake AI, so they are free and need no key.
+
+```
+python -m pytest
+```
+
+## See how she reacts to different students
+
+This plays four scripted students against the real AI, using about 20 calls:
+
+```
+python -m tools.try_scenarios
+```
+
+## Privacy
+
+- Conversations are kept in memory for up to an hour and never written to disk.
+- The browser may send your audio, and Margaret's words, to Google (Chrome) or Microsoft (Edge) for speech.
+- What you say goes to Gemini as text.
+- On Gemini's free tier, Google may use that text to improve its products. Use invented names only.
