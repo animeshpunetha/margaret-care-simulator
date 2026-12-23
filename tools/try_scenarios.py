@@ -1,9 +1,12 @@
 """Plays scripted students against the real AI and prints how Margaret reacts,
 then the feedback each student gets.
 
-Run with: python -m tools.try_scenarios
+Run all of them:  python -m tools.try_scenarios
+Run some of them: python -m tools.try_scenarios rude rushed
 It needs your Gemini key and makes about 25 calls. AI replies vary, so run it more than once.
 """
+
+import sys
 
 from app.domain.session import StudentMessage
 from app.interfaces import ModelUnavailable
@@ -42,10 +45,13 @@ SCENARIOS = {
 }
 
 
-def main() -> None:
+def main(wanted: list[str]) -> None:
+    """Play the scenarios whose name contains any of the wanted words, or all of them."""
     services = create_services()
     conversation = services.conversation
     for name, lines in SCENARIOS.items():
+        if wanted and not any(word.lower() in name.lower() for word in wanted):
+            continue
         print(f"\n=== {name} ===")
         session = conversation.start()
         print(f"Starting trust: {session.trust}")
@@ -74,6 +80,6 @@ def _print_report(report: SessionReport) -> None:
 
 if __name__ == "__main__":
     try:
-        main()
+        main(sys.argv[1:])
     except ModelUnavailable as error:
         raise SystemExit(f"\nStopped: {error}") from error

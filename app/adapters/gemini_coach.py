@@ -12,9 +12,11 @@ from app.prompts.coach import INSTRUCTIONS
 
 
 class AreaNotes(BaseModel):
+    """The quote comes first, so the advice is about something the student really said."""
+
+    quote: str
     strength: str
     improve: str
-    quote: str
 
 
 class CoachAnswer(BaseModel):

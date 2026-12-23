@@ -21,5 +21,5 @@ def load_settings() -> Settings:
     return Settings(
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
         resident_model=os.getenv("RESIDENT_MODEL", "").strip() or "gemini-3.1-flash-lite",
-        feedback_model=os.getenv("FEEDBACK_MODEL", "").strip() or "gemini-3.5-flash",
+        feedback_model=os.getenv("FEEDBACK_MODEL", "").strip() or "gemini-3.6-flash",
     )

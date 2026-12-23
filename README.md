@@ -52,6 +52,8 @@ This plays four scripted students against the real AI and prints the feedback ea
 python -m tools.try_scenarios
 ```
 
+To play only some of them, add words from their names, such as `python -m tools.try_scenarios rude rushed`.
+
 ## Check the distress step-out
 
 This tries 19 lines, some worrying and some harmless, against the real AI:

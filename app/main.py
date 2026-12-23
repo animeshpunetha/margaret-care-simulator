@@ -14,10 +14,14 @@ from app.config import PROJECT_ROOT, load_settings
 from app.prompts.margaret import OPENING_LINE
 from app.routes import create_router, register_error_handlers
 from app.services.conversation import ConversationService
+from app.services.fallback_coach import FallbackCoach
 from app.services.review import ReviewService
 
-REPLY_TIMEOUT_MS = 10_000  # a spoken conversation cannot wait long
-FEEDBACK_TIMEOUT_MS = 40_000
+# Margaret usually answers in 1 to 2 seconds, so a slow call is dropped early and tried again.
+REPLY_TIMEOUT_MS = 4_500
+REPLY_ATTEMPTS = 3
+FEEDBACK_TIMEOUT_MS = 20_000
+FEEDBACK_ATTEMPTS = 2
 
 
 @dataclass(frozen=True)
@@ -35,11 +39,13 @@ def create_app() -> FastAPI:
 def create_services() -> Services:
     settings = load_settings()
     sessions = InMemorySessions()
-    resident = GeminiResident(
-        GeminiClient(settings.gemini_api_key, REPLY_TIMEOUT_MS), settings.resident_model
-    )
-    coach = GeminiCoach(
-        GeminiClient(settings.gemini_api_key, FEEDBACK_TIMEOUT_MS), settings.feedback_model
+    key = settings.gemini_api_key
+    reply_client = GeminiClient(key, REPLY_TIMEOUT_MS, REPLY_ATTEMPTS)
+    feedback_client = GeminiClient(key, FEEDBACK_TIMEOUT_MS, FEEDBACK_ATTEMPTS)
+    resident = GeminiResident(reply_client, settings.resident_model)
+    coach = FallbackCoach(
+        preferred=GeminiCoach(feedback_client, settings.feedback_model),
+        backup=GeminiCoach(feedback_client, settings.resident_model),
     )
     return Services(ConversationService(resident, sessions), ReviewService(coach, sessions))
 

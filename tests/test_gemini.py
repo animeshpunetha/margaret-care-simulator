@@ -11,13 +11,13 @@ from app.domain.trust import BehaviourLabel
 from app.domain.usage import Usage
 from app.interfaces import ModelBusy, ModelNotConfigured, ModelUnavailable
 
-TIMEOUT_MS = 10_000
+LIMITS = {"timeout_ms": 5_000, "attempts": 1}
 HELLO = [Message("user", "Hello")]
 
 
 def client_where_gemini(monkeypatch, result) -> GeminiClient:
     """A real GeminiClient whose network call returns or raises `result`."""
-    client = GeminiClient("test-key", TIMEOUT_MS)
+    client = GeminiClient("test-key", **LIMITS)
 
     def generate_content(**_kwargs):
         if isinstance(result, Exception):
@@ -52,12 +52,12 @@ def test_no_connection_is_reported(monkeypatch):
     # A real failed connection: nothing listens on port 1.
     monkeypatch.setenv("GOOGLE_GEMINI_BASE_URL", "http://127.0.0.1:1")
     with pytest.raises(ModelUnavailable):
-        GeminiClient("test-key", TIMEOUT_MS).complete("model", "instructions", HELLO, MargaretAnswer)
+        GeminiClient("test-key", **LIMITS).complete("model", "instructions", HELLO, MargaretAnswer)
 
 
 def test_missing_key_is_reported():
     with pytest.raises(ModelNotConfigured):
-        GeminiClient("", TIMEOUT_MS).complete("model", "instructions", HELLO, MargaretAnswer)
+        GeminiClient("", **LIMITS).complete("model", "instructions", HELLO, MargaretAnswer)
 
 
 def gemini_response(text: str) -> types.GenerateContentResponse:

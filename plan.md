@@ -3,7 +3,7 @@
 **Owner:** Animesh Punetha
 **Planned:** 23 December 2026
 **Target submission:** 26 December 2026 (final deadline: 28 December 2026)
-**Status:** Phases 1 to 3 work with the real AI. Phase 4 code written and tested offline. Next: check the feedback with the real AI.
+**Status:** Phases 1 to 4 work with the real AI. Next: fix the voice, then final testing and submission.
 
 ---
 
@@ -77,7 +77,7 @@ Talking avatar, lip sync, user accounts, database, trainer dashboard, multiple s
 | Server | Python 3.11+, FastAPI, Uvicorn | Simple, and keeps the API key off the browser |
 | Data checking | Pydantic | Checks data coming from the browser and the AI |
 | Margaret's replies | `gemini-3.1-flash-lite` | Low cost, free tier |
-| Feedback | `gemini-3.5-flash` | Stronger model, used once per session |
+| Feedback | `gemini-3.6-flash` | Stronger model, used once per session. `gemini-3.1-flash-lite` is the backup |
 | AI library | `google-genai` | Google's Python library |
 | Settings | `python-dotenv` | Loads the key from `.env` |
 | Tests | `pytest` | Standard |
@@ -130,6 +130,7 @@ routes -> services -> domain rules
 | Repository | Yes | Hides where sessions are kept |
 | Dependency Injection | Yes | Parts are passed in through constructors |
 | Strategy | Yes, in the browser | Swaps the free voice for Gemini's voice, if we add it |
+| Decorator | Yes | `FallbackCoach` wraps two coaches and looks like one, so nothing else changes |
 | State | No | Three statuses need a few checks inside `Session`, not a class each |
 | Factory, Observer, Command, Singleton | No | Nothing here needs them yet |
 
@@ -159,6 +160,7 @@ margaret-care-simulator/
     services/
       conversation.py        ConversationService
       review.py              ReviewService
+      fallback_coach.py      uses a second model if the first is unavailable
     adapters/
       gemini_client.py       shared Gemini call and error handling
       gemini_resident.py     GeminiResident
@@ -438,7 +440,7 @@ Assumes 15 turns, about 2,000 tokens in and 150 out per turn, and one feedback c
 | Part | Price per 1M tokens (in / out) | Estimate |
 |---|---|---|
 | Margaret's replies | $0.25 / $1.50 | $0.011 |
-| Feedback | $1.50 / $9.00 | $0.010 |
+| Feedback | $1.50 / $7.50 | $0.009 |
 | Browser speech and voice | Free | $0.000 |
 | **Total** | | **about $0.02** |
 | Optional Gemini voice (2.5 minutes, assuming 25 audio tokens per second) | $20.00 out | +$0.075 |
@@ -501,7 +503,8 @@ Times are rough estimates of Animesh's own time with AI coding help. Total: abou
 - [x] `GeminiCoach`, `ReviewService` and quote check
 - [x] Reply time recorded for each turn
 - [x] Total session cost shown
-- [ ] Read real feedback for a kind, a rushed and an "accepts no" student, and tune the prompt
+- [x] Backup feedback model, after the main one was overloaded in testing
+- [x] Read real feedback for a rushed, a rude and an "accepts no" student, and tune the prompt
 
 **Done when:** feedback is short, specific and fair, even if Margaret never agreed.
 

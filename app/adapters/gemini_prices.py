@@ -1,12 +1,13 @@
 """Gemini prices, used to estimate what a session costs.
 
-US dollars per million tokens, paid tier, checked on 23 December 2026:
+US dollars per million tokens, paid tier, checked on 23 December 2026. Check them again at:
 https://ai.google.dev/gemini-api/docs/pricing
 """
 
 _PRICES = {  # model: (input, output)
     "gemini-3.1-flash-lite": (0.25, 1.50),
-    "gemini-3.5-flash": (1.50, 9.00),
+    # The regular price. Price trackers report half of this as an offer until 31 December 2026.
+    "gemini-3.6-flash": (1.50, 7.50),
 }
 
 

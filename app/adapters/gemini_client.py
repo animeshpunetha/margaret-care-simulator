@@ -15,10 +15,9 @@ from app.adapters.gemini_prices import cost_usd
 from app.domain.usage import Usage
 from app.interfaces import ModelBusy, ModelNotConfigured, ModelUnavailable
 
-# A slow or failed call gets one more try, so the student is not left waiting or asked to repeat.
-RETRY = types.HttpRetryOptions(
-    attempts=2, initial_delay=0.5, http_status_codes=[500, 502, 503, 504]
-)
+RETRY_STATUS_CODES = [500, 502, 503, 504]
+# We may give up sooner than this, but we never ask Google to, in case it rejects a short limit.
+MIN_SERVER_TIMEOUT_SECONDS = 10
 
 Answer = TypeVar("Answer", bound=BaseModel)
 
@@ -36,12 +35,13 @@ class Completion(Generic[Answer]):
 
 
 class GeminiClient:
-    def __init__(self, api_key: str, timeout_ms: int) -> None:
+    def __init__(self, api_key: str, timeout_ms: int, attempts: int) -> None:
+        """Slow or failed calls are repeated, up to `attempts` calls in all."""
         # Without a key the app still starts, so it can explain what is missing.
         self._client = (
             genai.Client(
                 api_key=api_key,
-                http_options=types.HttpOptions(timeout=timeout_ms, retry_options=RETRY),
+                http_options=_http_options(timeout_ms, attempts),
             )
             if api_key
             else None
@@ -71,6 +71,17 @@ class GeminiClient:
         except httpx2.HTTPError as error:
             raise ModelUnavailable("Could not reach Gemini") from error
         return Completion(_parse(response, answer_type), _usage(response, model))
+
+
+def _http_options(timeout_ms: int, attempts: int) -> types.HttpOptions:
+    server_timeout = max(MIN_SERVER_TIMEOUT_SECONDS, timeout_ms // 1000)
+    return types.HttpOptions(
+        timeout=timeout_ms,
+        headers={"X-Server-Timeout": str(server_timeout)},
+        retry_options=types.HttpRetryOptions(
+            attempts=attempts, initial_delay=0.3, http_status_codes=RETRY_STATUS_CODES
+        ),
+    )
 
 
 def _translate(error: errors.APIError) -> ModelUnavailable:
