@@ -75,18 +75,15 @@ def test_the_log_never_contains_what_was_said(caplog):
     assert "Secret" not in caplog.text
 
 
-@pytest.mark.parametrize(
-    ("level", "status"),
-    [(DistressLevel.DISTRESS, SessionStatus.PAUSED), (DistressLevel.CRISIS, SessionStatus.ENDED)],
-)
-def test_distress_noticed_by_the_ai_drops_margarets_reply(level, status):
+@pytest.mark.parametrize("level", [DistressLevel.DISTRESS, DistressLevel.CRISIS])
+def test_distress_noticed_by_the_ai_drops_margarets_reply_and_pauses(level):
     service = ConversationService(FakeResident(distress=level), InMemorySessions())
     session = service.start()
 
     outcome = service.take_turn(session.id, StudentMessage("Everything is spinning."))
 
-    assert outcome == StepOut(level, status)
-    assert session.status is status
+    assert outcome == StepOut(level)
+    assert session.status is SessionStatus.PAUSED
     assert session.turns == ()
 
 

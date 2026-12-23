@@ -88,7 +88,7 @@ def create_router(
         outcome = conversation.take_turn(request.session_id, message)
         if isinstance(outcome, StepOut):
             return TurnResponse(
-                reply=STEP_OUT_MESSAGES[outcome.level], status=outcome.session_status
+                reply=STEP_OUT_MESSAGES[outcome.level], status=SessionStatus.PAUSED
             )
         return TurnResponse(
             reply=outcome.margaret_text,

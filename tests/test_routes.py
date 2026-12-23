@@ -75,11 +75,14 @@ def say(web: TestClient, session_id: str, text: str):
     return web.post("/api/turn", json={"session_id": session_id, "text": text})
 
 
-def test_distressed_student_is_sent_to_a_trainer_and_can_carry_on():
+@pytest.mark.parametrize(
+    "text", ["I can't do this, I'm shaking.", "I've been thinking about hurting myself."]
+)
+def test_worrying_words_pause_the_role_play_and_the_student_decides(text):
     web = web_client(FakeResident("Hello."))
     session_id = web.post("/api/session").json()["session_id"]
 
-    stepped_out = say(web, session_id, "I can't do this, I'm shaking.").json()
+    stepped_out = say(web, session_id, text).json()
     assert stepped_out["status"] == "paused"
     assert stepped_out["mood"] is None
     assert "not Margaret" in stepped_out["reply"] and "trainer" in stepped_out["reply"]
@@ -87,14 +90,6 @@ def test_distressed_student_is_sent_to_a_trainer_and_can_carry_on():
 
     assert web.post("/api/resume", json={"session_id": session_id}).status_code == 204
     assert say(web, session_id, "Hello again.").json()["status"] == "active"
-
-
-def test_crisis_cannot_be_resumed():
-    web = web_client(FakeResident())
-    session_id = web.post("/api/session").json()["session_id"]
-
-    assert say(web, session_id, "I've been thinking about hurting myself.").json()["status"] == "ended"
-    assert web.post("/api/resume", json={"session_id": session_id}).status_code == 409
 
 
 def test_student_can_end_without_feedback():

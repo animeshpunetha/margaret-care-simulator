@@ -16,10 +16,9 @@ logger = logging.getLogger(__name__)
 
 @dataclass(frozen=True)
 class StepOut:
-    """The role play stopped because the student may need help."""
+    """The role play is paused because the student may need help."""
 
     level: DistressLevel
-    session_status: SessionStatus
 
 
 Outcome = Turn | StepOut
@@ -78,12 +77,9 @@ class ConversationService:
 
 
 def _step_out(session: Session, level: DistressLevel) -> StepOut:
-    if level is DistressLevel.CRISIS:
-        session.end()
-    else:
-        session.pause()
-    logger.info("stepped out of the role play, session %s", session.status)
-    return StepOut(level, session.status)
+    session.pause()
+    logger.info("stepped out of the role play")
+    return StepOut(level)
 
 
 def _log_turn(trust_before: int, turn: Turn) -> None:

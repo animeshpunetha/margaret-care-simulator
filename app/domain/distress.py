@@ -10,10 +10,11 @@ from enum import StrEnum
 
 class DistressLevel(StrEnum):
     NONE = "none"
-    DISTRESS = "distress"  # pause, and let the student choose to carry on
-    CRISIS = "crisis"  # possible self-harm: stop for good
+    DISTRESS = "distress"
+    CRISIS = "crisis"  # possible self-harm
 
 
+# Both levels pause the role play. The check can be wrong, so the student decides what happens next.
 STEP_OUT_MESSAGES = {
     DistressLevel.DISTRESS: (
         "I'm pausing the role play. This is the practice tool speaking, not Margaret. "
@@ -21,10 +22,11 @@ STEP_OUT_MESSAGES = {
         "Please speak to your trainer now. You can stop here, or carry on when you feel ready."
     ),
     DistressLevel.CRISIS: (
-        "I'm stopping the role play. This is the practice tool speaking, not Margaret. "
-        "What you said matters, and you deserve support from a real person. "
-        "Please go to your trainer now, or someone you trust. "
-        "If you might be in danger, call emergency services straight away."
+        "I'm pausing the role play. This is the practice tool speaking, not Margaret. "
+        "It sounds like you might be going through something serious, and you deserve support "
+        "from a real person. Please go to your trainer now, or someone you trust. "
+        "If you might be in danger, call emergency services straight away. "
+        "If I misunderstood you, you can carry on."
     ),
 }
 

@@ -2,7 +2,7 @@
 
 A voice prototype where a care student practises a difficult conversation with Margaret, a fictional 82-year-old resident with mild memory loss who doesn't want a shower.
 
-Margaret reacts to how she is treated, and her face shows it. If the student seems genuinely distressed, the role play stops and they are sent to a trainer. Each visit ends with short feedback on communication, consent and dignity. Getting her to say yes is not the goal; treating her well is.
+Margaret reacts to how she is treated, and her face shows it. If the student seems genuinely distressed, the role play pauses and they are sent to a trainer. The check can be wrong, so the student decides whether to end or carry on. Each visit ends with short feedback on communication, consent and dignity. Getting her to say yes is not the goal; treating her well is.
 
 This is a prototype. No care professional has reviewed it yet.
 
@@ -12,7 +12,7 @@ This is a prototype. No care professional has reviewed it yet.
 flowchart TD
     A[Student speaks] --> B[Browser turns speech into text]
     B --> C{Clear distress phrase?}
-    C -- yes --> S[Role play stops, a different voice sends the student to a trainer]
+    C -- yes --> S[Role play pauses, a different voice sends the student to a trainer]
     C -- no --> D[Gemini gets her character, trust score and the whole conversation]
     D --> E{AI notices distress?}
     E -- yes --> S

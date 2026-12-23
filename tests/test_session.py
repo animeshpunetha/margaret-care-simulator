@@ -17,13 +17,10 @@ def test_pause_and_resume(session):
     assert session.status is SessionStatus.ACTIVE
 
 
-def test_ended_session_stays_ended(session):
-    session.end()
-    for change in (session.pause, session.resume):
-        with pytest.raises(InvalidSessionChange):
-            change()
-    session.end()  # ending twice is harmless
-    assert session.status is SessionStatus.ENDED
+def test_paused_session_cannot_be_paused_again(session):
+    session.pause()
+    with pytest.raises(InvalidSessionChange):
+        session.pause()
 
 
 def test_active_session_cannot_be_resumed(session):

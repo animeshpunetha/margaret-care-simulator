@@ -114,7 +114,7 @@ async function sendToMargaret(text, voiceClues = {}) {
       moments.push({ said: text, reply, mood });
       await margaretSays(reply, mood);
     } else {
-      stepOut(reply, status);
+      stepOut(reply);
     }
   } catch (error) {
     if (error.status === 404 || error.status === 409) showScreen("welcome");
@@ -150,11 +150,8 @@ async function finishWithFeedback() {
 }
 
 /** Margaret's reply is gone. A different voice and screen take over. */
-function stepOut(message, status) {
-  const canResume = status === "paused";
-  page["stepout-title"].textContent = canResume ? "Let's pause for a moment" : "Let's stop here";
+function stepOut(message) {
   page["stepout-message"].textContent = message;
-  page.resume.hidden = !canResume;
   showScreen("stepout");
   page["stepout-title"].focus();
   practiceTool.speak(message);

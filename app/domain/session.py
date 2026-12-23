@@ -13,7 +13,6 @@ FAST_WORDS_PER_MINUTE = 190
 class SessionStatus(StrEnum):
     ACTIVE = "active"
     PAUSED = "paused"
-    ENDED = "ended"
 
 
 class InvalidSessionChange(Exception):
@@ -83,9 +82,6 @@ class Session:
     def resume(self) -> None:
         self.require(SessionStatus.PAUSED)
         self._status = SessionStatus.ACTIVE
-
-    def end(self) -> None:
-        self._status = SessionStatus.ENDED
 
     def require(self, status: SessionStatus) -> None:
         if self._status is not status:
