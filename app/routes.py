@@ -7,9 +7,10 @@ from fastapi import APIRouter, FastAPI, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, StringConstraints
 
-from app.domain.session import StudentMessage
+from app.domain.distress import STEP_OUT_MESSAGES
+from app.domain.session import InvalidSessionChange, SessionStatus, StudentMessage
 from app.interfaces import ModelBusy, ModelNotConfigured, ModelUnavailable, SessionNotFound
-from app.services.conversation import ConversationService
+from app.services.conversation import ConversationService, StepOut
 
 logger = logging.getLogger(__name__)
 
@@ -23,15 +24,21 @@ class SessionStarted(BaseModel):
     reply: str
 
 
-class TurnRequest(BaseModel):
+class SessionRequest(BaseModel):
     session_id: str
+
+
+class TurnRequest(SessionRequest):
     text: StudentText
     interrupted: bool = False
     words_per_minute: int | None = Field(default=None, ge=1, le=1000)
 
 
 class TurnResponse(BaseModel):
+    """`reply` is Margaret's while the session is active. Otherwise the practice tool is speaking."""
+
     reply: str
+    status: SessionStatus
 
 
 def create_router(conversation: ConversationService, opening_line: str) -> APIRouter:
@@ -44,8 +51,20 @@ def create_router(conversation: ConversationService, opening_line: str) -> APIRo
     @router.post("/turn")
     def take_turn(request: TurnRequest) -> TurnResponse:
         message = StudentMessage(request.text, request.interrupted, request.words_per_minute)
-        turn = conversation.take_turn(request.session_id, message)
-        return TurnResponse(reply=turn.margaret_text)
+        outcome = conversation.take_turn(request.session_id, message)
+        if isinstance(outcome, StepOut):
+            return TurnResponse(
+                reply=STEP_OUT_MESSAGES[outcome.level], status=outcome.session_status
+            )
+        return TurnResponse(reply=outcome.margaret_text, status=SessionStatus.ACTIVE)
+
+    @router.post("/resume", status_code=204)
+    def resume_session(request: SessionRequest) -> None:
+        conversation.resume(request.session_id)
+
+    @router.post("/end", status_code=204)
+    def end_session(request: SessionRequest) -> None:
+        conversation.end(request.session_id)
 
     return router
 
@@ -53,6 +72,7 @@ def create_router(conversation: ConversationService, opening_line: str) -> APIRo
 # FastAPI picks the most specific error type, so subclasses keep their own message.
 _ERROR_RESPONSES: dict[type[Exception], tuple[int, str]] = {
     SessionNotFound: (404, "This session has ended. Please start a new one."),
+    InvalidSessionChange: (409, "That isn't possible right now. Please start a new session."),
     ModelBusy: (429, "The practice tool is busy. Please wait a minute and try again."),
     ModelNotConfigured: (503, "The Gemini API key is missing or not accepted. Check the .env file."),
     ModelUnavailable: (502, "Margaret didn't catch that. Please try again."),

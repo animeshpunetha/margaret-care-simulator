@@ -1,6 +1,6 @@
 // Connects the page, the voice and the server.
 
-import { BrowserVoice, SpeechListener } from "./voice.js";
+import { BrowserVoice, SPEAKERS, SpeechListener } from "./voice.js";
 
 const MIC_LABELS = {
   ready: "Tap to talk",
@@ -9,12 +9,17 @@ const MIC_LABELS = {
   speaking: "Tap to interrupt",
 };
 
+const SCREENS = ["welcome", "conversation", "stepout", "ended"];
+
 const page = Object.fromEntries(
-  ["welcome", "accent", "start", "conversation", "caption", "heard", "mic", "typed", "message", "send", "problem"]
-    .map((id) => [id, document.getElementById(id)]),
+  [
+    ...SCREENS, "accent", "start", "caption", "heard", "mic", "typed", "message", "send",
+    "stepout-title", "stepout-message", "finish", "resume", "restart", "problem",
+  ].map((id) => [id, document.getElementById(id)]),
 );
 
-const voice = new BrowserVoice();
+const voice = new BrowserVoice(SPEAKERS.margaret);
+const practiceTool = new BrowserVoice(SPEAKERS.practiceTool);
 const listener = new SpeechListener({
   onInterim: (text) => showHeard(text),
   onDone: (text, wordsPerMinute) => sendToMargaret(text, { interrupted, words_per_minute: wordsPerMinute }),
@@ -30,6 +35,9 @@ let interrupted = false; // did the student start talking while she was?
 
 page.start.addEventListener("click", startSession);
 page.mic.addEventListener("click", pressMic);
+page.finish.addEventListener("click", finishAfterStepOut);
+page.resume.addEventListener("click", resumeAfterStepOut);
+page.restart.addEventListener("click", () => showScreen("welcome"));
 page.typed.addEventListener("submit", (event) => {
   event.preventDefault();
   const text = page.message.value.trim();
@@ -44,8 +52,9 @@ async function startSession() {
   try {
     const session = await post("/api/session");
     sessionId = session.session_id;
-    page.welcome.hidden = true;
-    page.conversation.hidden = false;
+    showHeard("");
+    page.message.value = "";
+    showScreen("conversation");
     if (!SpeechListener.isSupported) {
       showProblem("This browser can't listen. Please use Chrome, or type instead.");
     }
@@ -75,11 +84,12 @@ async function sendToMargaret(text, voiceClues = {}) {
   showHeard(text);
   setState("thinking");
   try {
-    const { reply } = await post("/api/turn", { session_id: sessionId, text, ...voiceClues });
+    const { reply, status } = await post("/api/turn", { session_id: sessionId, text, ...voiceClues });
     page.message.value = "";
-    await margaretSays(reply);
+    if (status === "active") await margaretSays(reply);
+    else stepOut(reply, status);
   } catch (error) {
-    if (error.status === 404) returnToWelcome();
+    if (error.status === 404 || error.status === 409) showScreen("welcome");
     page.message.value = text; // so the student can send it again
     showProblem(error.message);
     setState("ready");
@@ -93,9 +103,39 @@ async function margaretSays(text) {
   if (state === "speaking") setState("ready"); // the student may have interrupted
 }
 
-function returnToWelcome() {
-  page.conversation.hidden = true;
-  page.welcome.hidden = false;
+/** Margaret's reply is gone. A different voice and screen take over. */
+function stepOut(message, status) {
+  const canResume = status === "paused";
+  page["stepout-title"].textContent = canResume ? "Let's pause for a moment" : "Let's stop here";
+  page["stepout-message"].textContent = message;
+  page.resume.hidden = !canResume;
+  showScreen("stepout");
+  page["stepout-title"].focus();
+  practiceTool.speak(message);
+}
+
+async function finishAfterStepOut() {
+  practiceTool.cancel();
+  showScreen("ended"); // never keep someone waiting here for the server
+  await post("/api/end", { session_id: sessionId }).catch(() => {}); // it expires by itself anyway
+}
+
+async function resumeAfterStepOut() {
+  practiceTool.cancel();
+  showProblem("");
+  try {
+    await post("/api/resume", { session_id: sessionId });
+    showHeard("");
+    setState("ready");
+    showScreen("conversation");
+  } catch (error) {
+    showProblem(error.message);
+  }
+}
+
+function showScreen(name) {
+  for (const screen of SCREENS) page[screen].hidden = screen !== name;
+  document.body.dataset.screen = name;
 }
 
 function setState(next) {

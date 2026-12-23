@@ -13,7 +13,11 @@ from pydantic import BaseModel, ValidationError
 
 from app.interfaces import ModelBusy, ModelNotConfigured, ModelUnavailable
 
-TIMEOUT_MS = 20_000
+# A slow or failed call gets one more try, so the student is not left waiting or asked to repeat.
+TIMEOUT_MS = 10_000
+RETRY = types.HttpRetryOptions(
+    attempts=2, initial_delay=0.5, http_status_codes=[500, 502, 503, 504]
+)
 
 Answer = TypeVar("Answer", bound=BaseModel)
 
@@ -35,7 +39,10 @@ class GeminiClient:
     def __init__(self, api_key: str) -> None:
         # Without a key the app still starts, so it can explain what is missing.
         self._client = (
-            genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=TIMEOUT_MS))
+            genai.Client(
+                api_key=api_key,
+                http_options=types.HttpOptions(timeout=TIMEOUT_MS, retry_options=RETRY),
+            )
             if api_key
             else None
         )

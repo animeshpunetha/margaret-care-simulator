@@ -2,10 +2,21 @@
 
 from dataclasses import dataclass
 from datetime import datetime
+from enum import StrEnum
 
 from app.domain.trust import STARTING_TRUST, BehaviourLabel
 
 FAST_WORDS_PER_MINUTE = 190
+
+
+class SessionStatus(StrEnum):
+    ACTIVE = "active"
+    PAUSED = "paused"
+    ENDED = "ended"
+
+
+class InvalidSessionChange(Exception):
+    """The session's status does not allow this."""
 
 
 @dataclass(frozen=True)
@@ -38,7 +49,12 @@ class Session:
     def __init__(self, session_id: str, started_at: datetime) -> None:
         self.id = session_id
         self.started_at = started_at
+        self._status = SessionStatus.ACTIVE
         self._turns: list[Turn] = []
+
+    @property
+    def status(self) -> SessionStatus:
+        return self._status
 
     @property
     def turns(self) -> tuple[Turn, ...]:
@@ -49,4 +65,20 @@ class Session:
         return self._turns[-1].trust_after if self._turns else STARTING_TRUST
 
     def record_turn(self, turn: Turn) -> None:
+        self.require(SessionStatus.ACTIVE)
         self._turns.append(turn)
+
+    def pause(self) -> None:
+        self.require(SessionStatus.ACTIVE)
+        self._status = SessionStatus.PAUSED
+
+    def resume(self) -> None:
+        self.require(SessionStatus.PAUSED)
+        self._status = SessionStatus.ACTIVE
+
+    def end(self) -> None:
+        self._status = SessionStatus.ENDED
+
+    def require(self, status: SessionStatus) -> None:
+        if self._status is not status:
+            raise InvalidSessionChange(f"Session is {self._status}, not {status}")

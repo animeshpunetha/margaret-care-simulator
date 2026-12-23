@@ -18,7 +18,7 @@ def test_student_can_start_and_take_a_turn():
     assert "shower" in started["reply"]
 
     response = web.post("/api/turn", json={"session_id": started["session_id"], "text": "I'm Priya."})
-    assert response.json() == {"reply": "Hello Priya."}
+    assert response.json() == {"reply": "Hello Priya.", "status": "active"}
 
 
 @pytest.mark.parametrize("text", ["", "   ", "x" * 1001])
@@ -59,3 +59,35 @@ def test_voice_clues_reach_the_resident():
 
     _history, message, _trust = resident.calls[0]
     assert message.interrupted and message.spoken_fast
+
+
+def say(web: TestClient, session_id: str, text: str):
+    return web.post("/api/turn", json={"session_id": session_id, "text": text})
+
+
+def test_distressed_student_is_sent_to_a_trainer_and_can_carry_on():
+    web = web_client(FakeResident("Hello."))
+    session_id = web.post("/api/session").json()["session_id"]
+
+    stepped_out = say(web, session_id, "I can't do this, I'm shaking.").json()
+    assert stepped_out["status"] == "paused"
+    assert "not Margaret" in stepped_out["reply"] and "trainer" in stepped_out["reply"]
+    assert say(web, session_id, "Hello?").status_code == 409
+
+    assert web.post("/api/resume", json={"session_id": session_id}).status_code == 204
+    assert say(web, session_id, "Hello again.").json()["status"] == "active"
+
+
+def test_crisis_cannot_be_resumed():
+    web = web_client(FakeResident())
+    session_id = web.post("/api/session").json()["session_id"]
+
+    assert say(web, session_id, "I've been thinking about hurting myself.").json()["status"] == "ended"
+    assert web.post("/api/resume", json={"session_id": session_id}).status_code == 409
+
+
+def test_student_can_end():
+    web = web_client(FakeResident())
+    session_id = web.post("/api/session").json()["session_id"]
+    assert web.post("/api/end", json={"session_id": session_id}).status_code == 204
+    assert say(web, session_id, "Hello").status_code == 409

@@ -3,7 +3,7 @@
 **Owner:** Animesh Punetha
 **Planned:** 23 December 2026
 **Target submission:** 26 December 2026 (final deadline: 28 December 2026)
-**Status:** Phase 1 works with the real AI and microphone. Phase 2 code written and tested offline. Next: check it with the real AI.
+**Status:** Phases 1 and 2 work with the real AI and microphone. Phase 3 code written and tested offline. Next: check it with the real AI.
 
 ---
 
@@ -97,7 +97,7 @@ The code follows SOLID principles and uses a pattern only where it solves a real
 | `Session` | Holds the turns, trust and status, and allows only valid status changes |
 | `Turn` | Records one exchange. It cannot be changed afterwards |
 | `next_trust` | A function that turns behaviour labels into a new trust score |
-| `DistressDetector` | Checks the student's words for distress phrases |
+| `detect_distress` | A function that checks the student's words for distress phrases |
 | `ConversationService` | Runs the steps of starting, talking and resuming |
 | `ReviewService` | Ends a session, gets the feedback, checks quotes and adds up the cost |
 
@@ -154,7 +154,7 @@ margaret-care-simulator/
     domain/
       session.py             Session, Turn, status rules
       trust.py               behaviour labels, points, next_trust
-      distress.py            distress levels, DistressDetector
+      distress.py            distress levels, detect_distress, step-out messages
       feedback.py            feedback data and quote check
     services/
       conversation.py        ConversationService
@@ -174,6 +174,8 @@ margaret-care-simulator/
     voice.js                 microphone and speaking
   tools/
     try_scenarios.py         scripted students against the real AI
+    check_distress.py        worrying and harmless lines against the real AI
+    patience.py              waits when the free limit is reached
   tests/
     fakes.py                 fake resident and coach, no internet needed
     test_session.py
@@ -319,7 +321,7 @@ This is the most important safety feature and is never cut.
 | Crisis | The student mentions harming themselves | End the session. Direct to a trainer now, and to local emergency services if in danger. |
 
 **When it triggers:**
-- Margaret's reply is thrown away.
+- Margaret's reply is thrown away, and what the student said is not kept.
 - A clearly different, neutral voice speaks, and the screen changes.
 - The message says this is the practice tool, not Margaret, and asks the student to speak to their trainer now.
 - After a crisis, no performance feedback is shown.
@@ -483,11 +485,12 @@ Times are rough estimates of Animesh's own time with AI coding help. Total: abou
 **Done when:** a kind student and a rushed student get clearly different conversations.
 
 ### Phase 3: Distress step-out (45 min, 25 Dec)
-- [ ] Session status (active, paused, ended) and its rules
-- [ ] Phrase check in `DistressDetector`
-- [ ] AI check
-- [ ] Neutral voice, paused screen, trainer message
-- [ ] Continue and End buttons, with no Continue after a crisis
+- [x] Session status (active, paused, ended) and its rules
+- [x] Phrase check in `detect_distress`
+- [x] AI check
+- [x] Neutral voice, paused screen, trainer message
+- [x] Continue and End buttons, with no Continue after a crisis
+- [ ] Run `tools/check_distress.py` with the real AI and tune the prompt
 
 **Done when:** real distress stops the session but "Are you upset, Margaret?" does not.
 

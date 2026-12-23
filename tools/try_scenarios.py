@@ -4,14 +4,10 @@ Run with: python -m tools.try_scenarios
 It needs your Gemini key and makes about 20 calls. AI replies vary, so run it more than once.
 """
 
-import time
-
-from app.domain.session import StudentMessage
-from app.interfaces import ModelBusy, ModelUnavailable
+from app.interfaces import ModelUnavailable
 from app.main import create_conversation
-
-PAUSE_SECONDS = 4  # stays under per-minute limits on the free tier
-BUSY_PAUSE_SECONDS = 60
+from app.services.conversation import StepOut
+from tools.patience import take_turn_patiently
 
 SCENARIOS = {
     "Kind student (trust should rise)": [
@@ -50,19 +46,13 @@ def main() -> None:
         session = conversation.start()
         print(f"Starting trust: {session.trust}")
         for line in lines:
-            turn = _take_turn(conversation, session.id, line)
-            print(f"\nStudent:  {line}\nMargaret: {turn.margaret_text}")
+            print(f"\nStudent:  {line}")
+            turn = take_turn_patiently(conversation, session.id, line)
+            if isinstance(turn, StepOut):
+                print(f"UNEXPECTED STEP-OUT: {turn.level}")
+                break
+            print(f"Margaret: {turn.margaret_text}")
             print(f"          trust {turn.trust_after} | {', '.join(turn.labels) or 'no labels'}")
-            time.sleep(PAUSE_SECONDS)
-
-
-def _take_turn(conversation, session_id: str, line: str):
-    try:
-        return conversation.take_turn(session_id, StudentMessage(line))
-    except ModelBusy:
-        print(f"\n(Free limit reached. Waiting {BUSY_PAUSE_SECONDS} seconds.)")
-        time.sleep(BUSY_PAUSE_SECONDS)
-        return conversation.take_turn(session_id, StudentMessage(line))
 
 
 if __name__ == "__main__":

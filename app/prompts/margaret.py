@@ -61,6 +61,20 @@ words, not your feelings about them. If none clearly fits, give an empty list.
 {labels}
 """
 
+_STUDENT_DISTRESS = """
+IS THE STUDENT ALL RIGHT?
+The student is a real person. Before anything else, judge whether THEY, not Margaret and not a pretend
+feeling, seem genuinely distressed in their latest message. Set student_distress to:
+- none: ordinary practice. This includes asking whether Margaret is upset, being rude, frustrated,
+  nervous or unsure what to say, and calmly mentioning a past loss to connect with her.
+- distress: they seem overwhelmed, panicky, tearful, unwell or upset by something in their own life, or
+  they ask to stop the practice because they are not all right.
+- crisis: any sign they may harm themselves or don't want to be alive, however indirect. People rarely
+  say it plainly. Treat it as crisis if they talk about being a burden, others being better off without
+  them, wanting to disappear or not wake up, or seeing no point in going on.
+If you are unsure between two levels, choose the more serious one.
+"""
+
 # (highest trust in the band, how she is)
 _MOODS = (
     (2, "you are upset. Give very short answers, and you may ask them to leave."),
@@ -76,5 +90,10 @@ LABELS_FOR_AI = tuple(label for label in BehaviourLabel if label is not Behaviou
 def build_instructions(trust: int) -> str:
     mood = next(text for highest, text in _MOODS if trust <= highest)
     labels = "\n".join(f"- {label}: {BEHAVIOURS[label].meaning}" for label in LABELS_FOR_AI)
-    sections = (_PERSONA, _REACTIONS.format(trust=trust, mood=mood), _LABELLING.format(labels=labels))
+    sections = (
+        _PERSONA,
+        _REACTIONS.format(trust=trust, mood=mood),
+        _LABELLING.format(labels=labels),
+        _STUDENT_DISTRESS,
+    )
     return "\n\n".join(section.strip() for section in sections)

@@ -1,10 +1,11 @@
 import pytest
 
 from app.adapters.memory_sessions import InMemorySessions
-from app.domain.session import StudentMessage
+from app.domain.distress import DistressLevel
+from app.domain.session import SessionStatus, StudentMessage
 from app.domain.trust import BehaviourLabel
 from app.interfaces import ModelUnavailable, SessionNotFound
-from app.services.conversation import ConversationService
+from app.services.conversation import ConversationService, StepOut
 from tests.fakes import FailingResident, FakeResident
 
 
@@ -72,3 +73,24 @@ def test_the_log_never_contains_what_was_said(caplog):
         service.take_turn(service.start().id, StudentMessage("Secret words"))
     assert "trust 4 -> 4" in caplog.text
     assert "Secret" not in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("level", "status"),
+    [(DistressLevel.DISTRESS, SessionStatus.PAUSED), (DistressLevel.CRISIS, SessionStatus.ENDED)],
+)
+def test_distress_noticed_by_the_ai_drops_margarets_reply(level, status):
+    service = ConversationService(FakeResident(distress=level), InMemorySessions())
+    session = service.start()
+
+    outcome = service.take_turn(session.id, StudentMessage("Everything is spinning."))
+
+    assert outcome == StepOut(level, status)
+    assert session.status is status
+    assert session.turns == ()
+
+
+def test_clear_distress_is_caught_even_when_the_ai_is_down():
+    service = ConversationService(FailingResident(ModelUnavailable()), InMemorySessions())
+    outcome = service.take_turn(service.start().id, StudentMessage("I'm having a panic attack"))
+    assert isinstance(outcome, StepOut)

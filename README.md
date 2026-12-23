@@ -2,7 +2,7 @@
 
 A voice prototype where a care student practises a difficult conversation with Margaret, a fictional 82-year-old resident with mild memory loss who doesn't want a shower.
 
-**Status:** Phase 2 of 6. You can talk to Margaret, and she reacts to how you treat her. See `plan.md` for what comes next.
+**Status:** Phase 3 of 6. Margaret reacts to how you treat her, and the role play stops if the student seems genuinely distressed. See `plan.md` for what comes next.
 
 ## Run it
 
@@ -51,6 +51,16 @@ This plays four scripted students against the real AI, using about 20 calls:
 ```
 python -m tools.try_scenarios
 ```
+
+## Check the distress step-out
+
+This tries 19 lines, some worrying and some harmless, against the real AI:
+
+```
+python -m tools.check_distress
+```
+
+The check can miss things. It does not replace a trainer, and the help numbers on screen are for Australia.
 
 ## Privacy
 

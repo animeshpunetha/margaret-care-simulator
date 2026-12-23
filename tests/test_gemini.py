@@ -62,7 +62,7 @@ def gemini_response(text: str) -> types.GenerateContentResponse:
 
 @pytest.mark.parametrize(
     "text",
-    ["", "Hello dear.", '{"labels": [], "reply": ""}', '{"labels": ["made_up"], "reply": "Hi"}'],
+    ["", "Hello dear.", '{"labels": [], "reply": "Hi"}', '{"student_distress": "none", "labels": [], "reply": " "}', '{"student_distress": "none", "labels": ["made_up"], "reply": "Hi"}'],
 )
 def test_unusable_answers_are_errors(monkeypatch, text):
     client = client_where_gemini(monkeypatch, gemini_response(text))
@@ -75,7 +75,7 @@ class RecordingClient:
 
     def complete(self, model, instructions, messages, answer_type):
         self.messages = messages
-        answer = answer_type(labels=["explained", "interrupted"], reply=" Yes, Priya. ")
+        answer = answer_type(student_distress="none", labels=["explained", "interrupted"], reply=" Yes, Priya. ")
         return Completion(answer, tokens_in=50, tokens_out=5)
 
 

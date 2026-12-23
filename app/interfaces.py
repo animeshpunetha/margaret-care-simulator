@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
+from app.domain.distress import DistressLevel
 from app.domain.session import Session, StudentMessage, Turn
 from app.domain.trust import BehaviourLabel
 
@@ -31,12 +32,13 @@ class SessionNotFound(Exception):
 class ResidentReply:
     text: str
     labels: tuple[BehaviourLabel, ...]
+    distress: DistressLevel  # about the student, never about the resident
     tokens_in: int
     tokens_out: int
 
 
 class ResidentModel(Protocol):
-    """Plays the resident, and names what the student did."""
+    """Plays the resident, names what the student did, and notices if they are distressed."""
 
     def reply(
         self, history: Sequence[Turn], message: StudentMessage, trust: int

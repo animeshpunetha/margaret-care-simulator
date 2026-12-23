@@ -74,9 +74,18 @@ function wordsPerMinute(text, durationMs) {
   return Math.min(Math.round(words / (durationMs / 60_000)), MAX_PACE);
 }
 
+const FEMALE_VOICE = /female|natasha|catherine|sonia|libby|hazel|susan|karen|zira/i;
+
+/** Who is speaking. The practice tool must never be mistaken for Margaret. */
+export const SPEAKERS = {
+  margaret: { suits: (voice) => FEMALE_VOICE.test(voice.name), rate: 0.88 },
+  practiceTool: { suits: (voice) => !FEMALE_VOICE.test(voice.name), rate: 1 },
+};
+
 /** Reads text aloud with the browser's built-in voices. */
 export class BrowserVoice {
-  constructor() {
+  constructor(speaker) {
+    this.speaker = speaker;
     this.synth = window.speechSynthesis;
     this.synth?.getVoices(); // asks the browser to load its voices early
   }
@@ -87,8 +96,8 @@ export class BrowserVoice {
     return new Promise((resolve) => {
       // Kept on `this` because Chrome can drop an utterance that nothing refers to.
       this.utterance = new SpeechSynthesisUtterance(text);
-      this.utterance.voice = chooseVoice(this.synth.getVoices());
-      this.utterance.rate = 0.88;
+      this.utterance.voice = chooseVoice(this.synth.getVoices(), this.speaker);
+      this.utterance.rate = this.speaker.rate;
       this.utterance.onend = resolve;
       this.utterance.onerror = resolve;
       this.synth.speak(this.utterance);
@@ -100,19 +109,17 @@ export class BrowserVoice {
   }
 }
 
-const FEMALE_VOICE = /female|natasha|catherine|sonia|libby|hazel|susan|karen|zira/i;
-
-/** Picks the most natural English voice, preferring a woman's, then Australian, then British. */
-function chooseVoice(voices) {
+/** Picks the English voice that best suits the speaker. */
+function chooseVoice(voices, speaker) {
   const english = voices.filter((voice) => voice.lang.startsWith("en"));
-  const best = (a, b) => (score(b) > score(a) ? b : a);
+  const best = (a, b) => (score(b, speaker) > score(a, speaker) ? b : a);
   return english.length ? english.reduce(best) : null;
 }
 
 /** Each check outweighs all the checks below it. */
-function score(voice) {
+function score(voice, speaker) {
   return (
-    16 * FEMALE_VOICE.test(voice.name) +
+    16 * speaker.suits(voice) +
     8 * voice.name.includes("Natural") + // Microsoft Edge's lifelike voices
     4 * voice.name.startsWith("Google") + // Chrome's online voices
     2 * voice.lang.startsWith("en-AU") +
