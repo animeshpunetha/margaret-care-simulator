@@ -9,24 +9,40 @@
   <link rel="stylesheet" href="portrait.css">
   <script type="module" src="app.js"></script>
 </head>
-<body>
+<body data-screen="welcome">
   <main>
     <section id="welcome">
-      <h1>Practise with Margaret</h1>
-      <p>Margaret is 82, lives in a care home and doesn't want a shower. Talk to her as you would in real life.</p>
-      <p class="note">She is fictional and played by an AI. Don't use real names or details about real people.</p>
-      <label for="accent">Your English accent</label>
-      <select id="accent">
-        <option value="en-IN">India</option>
-        <option value="en-AU">Australia</option>
-        <option value="en-GB">United Kingdom</option>
-        <option value="en-US">United States</option>
-      </select>
-      <button id="start" class="primary">Knock on her door</button>
+      <svg id="door" viewBox="0 0 260 420" aria-hidden="true">
+        <rect x="14" y="10" width="232" height="410" fill="#f8fbfa"/>
+        <rect x="28" y="24" width="204" height="396" fill="#f6e3b4"/>
+        <g class="door-leaf">
+          <rect x="28" y="24" width="204" height="396" fill="#2f7076"/>
+          <path d="M50 150h160v100H50zM50 274h160v120H50z" fill="none" stroke="#245a5f" stroke-width="5"/>
+          <rect x="72" y="52" width="116" height="66" rx="5" fill="#fbf3e6"/>
+          <text x="130" y="80" text-anchor="middle" font-size="22" font-weight="700" fill="#22353b">Margaret</text>
+          <text x="130" y="105" text-anchor="middle" font-size="18" fill="#22353b">Room 12</text>
+          <path d="M210 262h-22" stroke="#d8a24a" stroke-width="9" stroke-linecap="round"/><circle cx="210" cy="262" r="9" fill="#d8a24a"/>
+        </g>
+      </svg>
+      <div class="handover">
+        <h1>You're about to visit Margaret</h1>
+        <p>She is 82, a retired teacher, and has mild memory loss. For two days she has said no to a shower.</p>
+        <p><strong>Your task is to talk with her about it.</strong> You don't have to get a yes. What matters is how you treat her.</p>
+        <label for="accent">Your English accent</label>
+        <select id="accent">
+          <option value="en-IN">India</option>
+          <option value="en-AU">Australia</option>
+          <option value="en-GB">United Kingdom</option>
+          <option value="en-US">United States</option>
+        </select>
+        <button id="start" class="primary">Knock on her door</button>
+        <p class="note">Margaret is fictional and played by an AI. Don't use real names or details about real people.</p>
+      </div>
     </section>
 
     <section id="conversation" hidden>
-      <svg id="portrait" viewBox="0 0 640 290" preserveAspectRatio="xMidYMid slice" role="img" data-mood="guarded" data-speaking="false">
+      <div class="room">
+      <svg id="portrait" class="margaret" viewBox="-160 0 960 290" role="img" data-mood="guarded" data-activity="ready">
         <title id="portrait-title">Margaret</title>
         <defs>
           <clipPath id="window-pane"><rect x="74" y="42" width="108" height="122"/></clipPath>
@@ -35,8 +51,25 @@
         </defs>
 
         <!-- Room -->
-        <rect width="640" height="290" fill="#c3d5d2"/>
-        <rect y="248" width="640" height="42" fill="#a9bfbb"/>
+        <!-- The wall and floor are drawn by the page behind, so the room can be any width. -->
+        <g>
+          <rect x="-150" y="66" width="126" height="224" rx="4" fill="#8a6248"/><rect x="-142" y="74" width="110" height="208" fill="#6f4d38"/>
+          <path d="M-142 136h110M-142 200h110" stroke="#8a6248" stroke-width="7"/>
+          <path d="M-136 132V88h12v44zM-108 132V94h16v38zM-66 132V90h12v42zM-136 196v-46h16v46zM-102 196v-38h10v38zM-90 196v-48h14v48zM-124 282v-50h14v50zM-92 282v-42h12v42z" fill="#2f7076"/>
+          <path d="M-122 132V80h12v52zM-90 132V84h10v48zM-52 132V98h14v34zM-118 196v-52h14v52zM-74 196v-44h12v44zM-108 282v-44h14v44zM-60 282v-52h14v52z" fill="#a9645c"/>
+          <path d="M-78 132V96h10v36zM-60 196v-34h18v34zM-78 282v-46h16v46zM-138 282v-38h12v38z" fill="#d8a24a"/>
+        </g>
+        <!-- Arthur, on the wall -->
+        <g>
+          <rect x="516" y="28" width="70" height="86" rx="3" fill="#8a6248"/><rect x="523" y="35" width="56" height="72" fill="#efe6d2"/>
+          <path d="M530 107q0-26 21-28 21 2 21 28z" fill="#51666c"/><path d="M545 80l6 10 6-10z" fill="#f8fbfa"/>
+          <circle cx="551" cy="62" r="14" fill="#e3b79f"/><path d="M537 60q0-15 14-15t14 15q-5-7-14-7t-14 7z" fill="#8b8f90"/><path d="M544 69q7 5 14 0" fill="none" stroke="#7c3336" stroke-width="2" stroke-linecap="round"/>
+        </g>
+        <!-- Lamp -->
+        <g>
+          <path d="M716 128v158" stroke="#5b4636" stroke-width="5"/><rect x="690" y="283" width="52" height="7" rx="3" fill="#5b4636"/>
+          <path d="M694 78h44l16 52h-76z" fill="#f2d79b"/>
+        </g>
         <g>
           <rect x="66" y="34" width="124" height="138" rx="4" fill="#f8fbfa"/>
           <rect x="74" y="42" width="108" height="122" fill="#cfe6f1"/>
@@ -69,7 +102,7 @@
         <path d="M320 249v41" stroke="#245a5f" stroke-width="3"/>
         <circle cx="328" cy="264" r="3.5" fill="#fbf3e6"/><circle cx="328" cy="282" r="3.5" fill="#fbf3e6"/>
 
-        <g class="head">
+        <g class="posture"><g class="head">
           <!-- Hair behind -->
           <g fill="#dfe3e3">
             <circle cx="268" cy="118" r="21"/><circle cx="372" cy="118" r="21"/><circle cx="270" cy="146" r="16"/><circle cx="370" cy="146" r="16"/>
@@ -90,8 +123,8 @@
           <g class="cheeks" fill="#e58f80"><circle cx="291" cy="152" r="8" opacity=".55"/><circle cx="349" cy="152" r="8" opacity=".55"/></g>
 
           <g class="blink">
-            <g clip-path="url(#left-eye)"><rect x="290" y="122" width="20" height="18" fill="#fff"/><circle cx="301" cy="131.5" r="4.4" fill="#3f6478"/><circle cx="301" cy="131.5" r="2" fill="#1c2b33"/><rect class="lids" x="290" y="118" width="20" height="13" fill="#e3b79f"/></g>
-            <g clip-path="url(#right-eye)"><rect x="330" y="122" width="20" height="18" fill="#fff"/><circle cx="339" cy="131.5" r="4.4" fill="#3f6478"/><circle cx="339" cy="131.5" r="2" fill="#1c2b33"/><rect class="lids" x="330" y="118" width="20" height="13" fill="#e3b79f"/></g>
+            <g clip-path="url(#left-eye)"><rect x="290" y="122" width="20" height="18" fill="#fff"/><g class="gaze"><circle cx="301" cy="131.5" r="4.4" fill="#3f6478"/><circle cx="301" cy="131.5" r="2" fill="#1c2b33"/></g><rect class="lids" x="290" y="118" width="20" height="13" fill="#e3b79f"/></g>
+            <g clip-path="url(#right-eye)"><rect x="330" y="122" width="20" height="18" fill="#fff"/><g class="gaze"><circle cx="339" cy="131.5" r="4.4" fill="#3f6478"/><circle cx="339" cy="131.5" r="2" fill="#1c2b33"/></g><rect class="lids" x="330" y="118" width="20" height="13" fill="#e3b79f"/></g>
           </g>
           <g stroke="#98a1a4" stroke-width="4" stroke-linecap="round"><path class="brow left" d="M290 115h19"/><path class="brow right" d="M331 115h19"/></g>
           <g fill="none" stroke="#5b4636" stroke-width="2.4"><circle cx="300" cy="132" r="14"/><circle cx="340" cy="132" r="14"/><path d="M314 131q6-4 12 0M286 130l-11-3M354 130l11-3"/></g>
@@ -121,37 +154,48 @@
           </g>
           <ellipse class="talking" cx="320" cy="167" rx="9" ry="6.5" fill="#6d2a2e" stroke="#c06c65" stroke-width="2.6"/>
           </g>
-        </g>
+        </g></g>
       </svg>
-      <h1>Margaret</h1>
-      <p id="caption" aria-live="polite"></p>
-      <p id="heard"></p>
-      <button id="mic" class="primary"></button>
-      <form id="typed">
-        <label for="message">Or type instead</label>
-        <div class="row">
-          <input id="message" maxlength="1000" autocomplete="off">
-          <button id="send">Send</button>
+        <button id="done">Finish and get feedback</button>
+      </div>
+      <div class="talk">
+        <div class="words">
+          <h1 class="visually-hidden">Your visit with Margaret</h1>
+          <p id="caption" aria-live="polite"></p>
+          <p id="heard"></p>
         </div>
-      </form>
-      <button id="done" class="secondary">Finish and get feedback</button>
+        <button id="mic">
+          <span class="mic-circle">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+          <span id="mic-label"></span>
+        </button>
+        <details id="typing">
+          <summary>Type instead</summary>
+          <form id="typed">
+            <label for="message" class="visually-hidden">Your message to Margaret</label>
+            <input id="message" maxlength="1000" autocomplete="off">
+            <button id="send">Send</button>
+          </form>
+        </details>
+      </div>
     </section>
 
-    <section id="feedback" hidden>
+    <section id="feedback" class="sheet" hidden>
       <h1 id="feedback-title" tabindex="-1">Your feedback</h1>
       <div id="feedback-body"></div>
-      <button id="again" class="primary">Practise again</button>
+      <button id="again" class="primary">Visit Margaret again</button>
     </section>
 
-    <section id="stepout" hidden>
+    <section id="stepout" class="sheet" hidden>
       <h1 id="stepout-title" tabindex="-1"></h1>
       <p id="stepout-message"></p>
       <p class="help">In Australia, call <strong>000</strong> in an emergency, or Lifeline on <strong>13 11 14</strong> any time.</p>
       <button id="finish" class="primary">End here</button>
-      <button id="resume" class="secondary">I'm okay, carry on</button>
+      <button id="resume">I'm okay, carry on</button>
     </section>
 
-    <section id="ended" hidden>
+    <section id="ended" class="sheet" hidden>
       <h1>The session has ended</h1>
       <p>Thank you for practising today. If anything is on your mind, please talk to your trainer.</p>
       <button id="restart" class="primary">Back to the start</button>

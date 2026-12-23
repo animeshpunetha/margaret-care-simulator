@@ -1,29 +1,25 @@
 // Connects the page, the voice and the server.
 
 import { renderFeedback } from "./feedback.js";
+import { showActivity, showMood } from "./portrait.js";
 import { NaturalVoice } from "./natural-voice.js";
 import { BrowserVoice, SPEAKERS, SpeechListener } from "./voice.js";
 
 const MIC_LABELS = {
   ready: "Tap to talk",
-  listening: "Listening… tap to send",
+  listening: "Listening\nTap to send",
   thinking: "Margaret is thinking…",
   reviewing: "Looking back over your conversation…",
   speaking: "Tap to interrupt",
 };
 
-const MOOD_DESCRIPTIONS = {
-  upset: "Margaret looks upset",
-  guarded: "Margaret looks wary",
-  relaxing: "Margaret is starting to relax",
-  warm: "Margaret looks warm and at ease",
-};
+const DOOR_OPENS_MS = 550;
 
 const SCREENS = ["welcome", "conversation", "feedback", "stepout", "ended"];
 
 const page = Object.fromEntries(
   [
-    ...SCREENS, "accent", "start", "portrait", "portrait-title", "caption", "heard", "mic", "typed", "message", "send", "done",
+    ...SCREENS, "accent", "start", "caption", "heard", "mic", "mic-label", "typing", "typed", "message", "send", "done",
     "feedback-title", "feedback-body", "again",
     "stepout-title", "stepout-message", "finish", "resume", "restart", "problem",
   ].map((id) => [id, document.getElementById(id)]),
@@ -44,6 +40,7 @@ const listener = new SpeechListener({
 let sessionId = null;
 let state = "ready";
 let interrupted = false; // did the student start talking while she was?
+let moments = []; // her greeting, then each exchange. Kept only in this page, for the feedback
 
 page.start.addEventListener("click", startSession);
 page.mic.addEventListener("click", pressMic);
@@ -52,6 +49,13 @@ page.again.addEventListener("click", () => showScreen("welcome"));
 page.finish.addEventListener("click", finishAfterStepOut);
 page.resume.addEventListener("click", resumeAfterStepOut);
 page.restart.addEventListener("click", () => showScreen("welcome"));
+document.addEventListener("keydown", (event) => {
+  const isBusyElsewhere = event.target.closest("button, input, select, summary");
+  if (event.code !== "Space" || event.repeat || isBusyElsewhere) return;
+  if (page.conversation.hidden || page.mic.disabled) return;
+  event.preventDefault();
+  pressMic();
+});
 page.typed.addEventListener("submit", (event) => {
   event.preventDefault();
   const text = page.message.value.trim();
@@ -63,15 +67,18 @@ page.typed.addEventListener("submit", (event) => {
 async function startSession() {
   showProblem("");
   page.start.disabled = true;
+  page.welcome.dataset.opening = true;
   try {
-    const session = await post("/api/session");
+    const [session] = await Promise.all([post("/api/session"), wait(DOOR_OPENS_MS)]);
     sessionId = session.session_id;
+    moments = [{ said: "", reply: session.reply, mood: session.mood }];
     showHeard("");
     page.caption.textContent = "";
     showMood(session.mood);
     page.message.value = "";
     showScreen("conversation");
     if (!SpeechListener.isSupported) {
+      page.typing.open = true;
       showProblem("This browser can't listen. Please use Chrome or Edge, or type instead.");
     }
     await margaretSays(session.reply, session.mood);
@@ -79,6 +86,7 @@ async function startSession() {
     showProblem(error.message);
   } finally {
     page.start.disabled = false;
+    delete page.welcome.dataset.opening;
   }
 }
 
@@ -102,8 +110,12 @@ async function sendToMargaret(text, voiceClues = {}) {
   try {
     const { reply, status, mood } = await post("/api/turn", { session_id: sessionId, text, ...voiceClues });
     page.message.value = "";
-    if (status === "active") await margaretSays(reply, mood);
-    else stepOut(reply, status);
+    if (status === "active") {
+      moments.push({ said: text, reply, mood });
+      await margaretSays(reply, mood);
+    } else {
+      stepOut(reply, status);
+    }
   } catch (error) {
     if (error.status === 404 || error.status === 409) showScreen("welcome");
     page.message.value = text; // so the student can send it again
@@ -127,7 +139,7 @@ async function finishWithFeedback() {
   showProblem("");
   setState("reviewing");
   try {
-    renderFeedback(page["feedback-body"], await post("/api/review", { session_id: sessionId }));
+    renderFeedback(page["feedback-body"], await post("/api/review", { session_id: sessionId }), moments);
     showScreen("feedback");
     page["feedback-title"].focus();
   } catch (error) {
@@ -170,22 +182,17 @@ async function resumeAfterStepOut() {
 function showScreen(name) {
   for (const screen of SCREENS) page[screen].hidden = screen !== name;
   document.body.dataset.screen = name;
+  window.scrollTo(0, 0);
 }
 
 function setState(next) {
   state = next;
   page.mic.dataset.state = next;
-  page.portrait.dataset.speaking = next === "speaking";
-  page.mic.textContent = MIC_LABELS[next];
+  page["mic-label"].textContent = MIC_LABELS[next];
+  showActivity(next);
   const waiting = next === "thinking" || next === "reviewing";
   page.mic.disabled = waiting || !SpeechListener.isSupported;
   page.send.disabled = page.done.disabled = waiting || next === "listening";
-}
-
-function showMood(mood) {
-  if (!(mood in MOOD_DESCRIPTIONS)) return; // keep her last expression rather than none
-  page.portrait.dataset.mood = mood;
-  page["portrait-title"].textContent = MOOD_DESCRIPTIONS[mood];
 }
 
 function showHeard(text) {
@@ -194,6 +201,10 @@ function showHeard(text) {
 
 function showProblem(message) {
   page.problem.textContent = message;
+}
+
+function wait(milliseconds) {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
 async function post(url, body = {}) {

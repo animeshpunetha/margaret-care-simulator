@@ -84,4 +84,6 @@ The check can miss things. It does not replace a trainer, and the help numbers o
 
 ## Credits
 
+The typeface is [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next) by the Braille Institute (SIL Open Font License).
+
 Margaret's voice is the "Heart" voice from [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), run with [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) (MIT).

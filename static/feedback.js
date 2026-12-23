@@ -1,19 +1,68 @@
-// Turns the server's review into page content. Text is always added as text, never as HTML.
+// Turns a finished visit into page content. Text is always added as text, never as HTML.
 
-/** Fills `container` with feedback, reply times and cost. */
-export function renderFeedback(container, review) {
-  const body = review.feedback
+import { MOOD_WORDS, createFace } from "./portrait.js";
+
+/**
+ * Fills `container` with how Margaret felt, the feedback, reply times and cost.
+ * `moments` starts with her greeting, then lists each exchange, as { said, reply, mood }.
+ */
+export function renderFeedback(container, review, moments) {
+  const feedback = review.feedback
     ? review.feedback.map(areaSection)
     : [element("p", "That was too short to give fair feedback. Try talking with Margaret for a little longer.")];
-  container.replaceChildren(...body, element("p", figures(review), "figures"));
+  const journey = moments.length > 1 ? [moodJourney(moments)] : [];
+  container.replaceChildren(...journey, ...feedback, element("p", figures(review), "figures"));
+}
+
+/** Her face as the student came in, and after each thing they said. Choosing one shows the words. */
+function moodJourney(moments) {
+  const section = element("section", "", "journey");
+  const faces = element("div", "", "faces");
+  const detail = element("div", "", "moment");
+  detail.setAttribute("aria-live", "polite");
+
+  const buttons = moments.map((moment, index) => {
+    const button = element("button", "", "face");
+    button.setAttribute("aria-label", `Moment ${index + 1}. Margaret looked ${MOOD_WORDS[moment.mood]}.`);
+    button.append(createFace(moment.mood));
+    button.addEventListener("click", () => choose(index));
+    return button;
+  });
+
+  function choose(chosen) {
+    buttons.forEach((button, index) => button.setAttribute("aria-pressed", index === chosen));
+    const { said, reply, mood } = moments[chosen];
+    detail.replaceChildren(
+      ...(said ? [labelled("You", said)] : [element("p", "As you came in", "note")]),
+      labelled("Margaret", reply),
+      element("p", `She looked ${MOOD_WORDS[mood]}.`, "note"),
+    );
+  }
+
+  faces.append(...buttons);
+  section.append(
+    element("h2", "How Margaret felt"),
+    element("p", "Choose a face to see what was said.", "note"),
+    faces,
+    detail,
+  );
+  choose(firstChange(moments));
+  return section;
+}
+
+/** The first moment her mood changed, which is usually the one worth looking at. */
+function firstChange(moments) {
+  const index = moments.findIndex(({ mood }, i) => i > 0 && mood !== moments[i - 1].mood);
+  return Math.max(index, 0);
 }
 
 function areaSection({ area, quote, strength, improve }) {
   const section = element("section", "", "area");
-  section.append(element("h2", area[0].toUpperCase() + area.slice(1)));
-  if (quote) section.append(element("blockquote", `You said: “${quote}”`));
-  if (strength) section.append(labelled("Did well", strength));
-  if (improve) section.append(labelled("Try next time", improve));
+  const notes = element("div");
+  if (quote) notes.append(element("blockquote", `“${quote}”`));
+  if (strength) notes.append(labelled("Did well", strength));
+  if (improve) notes.append(labelled("Try next time", improve));
+  section.append(element("h2", area[0].toUpperCase() + area.slice(1)), notes);
   return section;
 }
 

@@ -175,7 +175,9 @@ margaret-care-simulator/
   static/
     index.html
     style.css
-    portrait.css             how her drawing changes with her mood
+    portrait.css             how her drawing changes with her mood and what she is doing
+    portrait.js              sets her mood, and makes the small faces for the feedback
+    fonts/                   the typeface and its licence
     app.js                   screens and server calls
     voice.js                 microphone and the browser's voice
     natural-voice.js         plays Kokoro one sentence at a time, with the browser as backup
@@ -521,6 +523,8 @@ Times are rough estimates of Animesh's own time with AI coding help. Total: abou
 - [ ] Tidy the page
 - [x] Replace the robotic voice with Kokoro
 - [x] Measure Kokoro's delay on the laptop: 0.8 s to make 2.2 s of speech, 1.3 s to make 3.9 s
+- [x] Screens designed as a visit to her room: handover at the door, the room, then feedback
+- [x] Feedback shows how Margaret felt after each thing the student said
 - [x] Portrait with four moods that follow the trust score
 
 ### Phase 6: Submission (1 hour, 26 Dec)

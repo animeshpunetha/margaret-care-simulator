@@ -1,95 +1,195 @@
+@font-face {
+  /* Designed by the Braille Institute to be easy to read with low vision. */
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("fonts/atkinson-hyperlegible-next.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+/* The colours come from Margaret's room. */
 :root {
-  --wall: #dfe8e6;
-  --card: #f8fbfa;
+  --wall: #c3d5d2;
+  --floor: #a9bfbb;
+  --paper: #f8fbfa;
   --ink: #22353b;
-  --soft-ink: #51666c;
-  --line: #afc0be;
-  --accent: #1f5f66;
+  --soft-ink: #4a5f65;
+  --line: #a9bfbb;
+  --cardigan: #1f5f66;
+  --lamplight: #f2d79b;
   --listening: #b3362b;
-  --card-space: clamp(24px, 6vw, 48px);
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
-[hidden] { display: none; }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 
 body {
   margin: 0;
-  min-height: 100vh;
-  display: grid;
-  grid-template-columns: minmax(0, 640px);
-  place-content: center;
-  padding: 16px;
+  min-height: 100dvh;
   background: var(--wall);
   color: var(--ink);
-  font: 1.0625rem/1.55 "Segoe UI", system-ui, sans-serif;
+  font: 1.125rem/1.5 "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
 }
 
-main {
-  padding: var(--card-space);
-  background: var(--card);
-  border-radius: 20px;
-}
+h1 { margin: 0 0 16px; font-size: clamp(1.75rem, 4vw, 2.375rem); line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { margin: 0 0 8px; font-size: 1.375rem; line-height: 1.25; }
+h1:focus { outline: none; }
+p { margin: 0 0 14px; }
+.note { color: var(--soft-ink); font-size: 1rem; }
 
-h1 { margin: 0 0 12px; font-size: 1.5rem; line-height: 1.2; }
-
-label { display: block; margin: 20px 0 6px; color: var(--soft-ink); font-size: 0.9375rem; }
-
-input, select, button {
+button, input, select {
   min-height: 48px;
-  padding: 0 16px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  padding: 0 18px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
   background: #fff;
   color: inherit;
   font: inherit;
 }
 
-button { cursor: pointer; font-weight: 600; }
-button:disabled { cursor: default; opacity: 0.6; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button { cursor: pointer; font-weight: 650; }
+button:hover:enabled { border-color: var(--cardigan); }
+button:disabled { cursor: default; opacity: 0.55; }
+:focus-visible { outline: 3px solid var(--cardigan); outline-offset: 3px; }
 
-select, .primary, .secondary { width: 100%; }
+.primary { min-height: 58px; border-color: transparent; background: var(--cardigan); color: #fff; }
+.primary:hover:enabled { background: #174b51; }
 
-.primary {
-  min-height: 60px;
-  margin-top: 24px;
-  border-color: transparent;
-  background: var(--accent);
-  color: #fff;
-}
-
-.secondary { margin-top: 12px; }
-#done { margin-top: 28px; }
-
-.primary[data-state="listening"] { background: var(--listening); }
-
-/* The practice tool has stepped in: the room itself changes, so it is clearly not Margaret. */
-body[data-screen="stepout"] { background: #f3dfb8; }
-h1:focus { outline: none; }
-#stepout-message { font-size: 1.25rem; line-height: 1.5; }
-.help strong { white-space: nowrap; }
-.help { padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; }
-
-.area { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
-.area h2 { margin: 0 0 8px; font-size: 1.1875rem; }
-.area blockquote { margin: 0 0 12px; font-size: 1.1875rem; line-height: 1.45; }
-.area p { margin: 0 0 8px; }
-.figures { margin: 24px 0 0; color: var(--soft-ink); font-size: 0.9375rem; }
-
-.note, #heard { color: var(--soft-ink); }
-
-#caption {
-  min-height: 2.8em;
+/* Problems appear over the picture, never over the controls. */
+#problem {
+  position: fixed;
+  z-index: 1;
+  top: 16px;
+  left: 50%;
+  width: min(560px, calc(100% - 32px));
   margin: 0;
-  font-size: clamp(1.375rem, 4.5vw, 1.75rem);
-  line-height: 1.4;
+  padding: 14px 18px;
+  transform: translateX(-50%);
+  border-left: 6px solid var(--listening);
+  background: #fff;
+}
+#problem:empty { display: none; }
+
+/* At her door */
+#welcome {
+  display: grid;
+  grid-template-columns: minmax(180px, 320px) minmax(0, 480px);
+  justify-content: center;
+  align-items: end;
+  gap: clamp(32px, 7vw, 96px);
+  min-height: 100dvh;
+  padding: 32px clamp(20px, 5vw, 64px) 0;
+  background: linear-gradient(var(--wall) 88%, var(--floor) 88%);
+}
+#door { display: block; width: 100%; max-height: 88dvh; }
+.door-leaf { transform-origin: 28px 0; transition: transform 0.55s ease-in; }
+#welcome[data-opening="true"] .door-leaf { transform: scaleX(0.12); }
+.handover { align-self: center; padding-bottom: 40px; }
+.handover label { display: block; margin: 22px 0 6px; }
+.handover select, .handover .primary { width: 100%; }
+.handover .primary { margin: 14px 0 18px; }
+
+/* In her room */
+#conversation { display: grid; grid-template-rows: minmax(210px, 1fr) auto; height: 100dvh; }
+.room { position: relative; overflow: hidden; background: linear-gradient(var(--wall) 85.5%, var(--floor) 85.5%); }
+#portrait { position: absolute; bottom: 0; left: 50%; height: 100%; aspect-ratio: 960 / 290; transform: translateX(-50%); }
+#done { position: absolute; top: 16px; right: 16px; }
+
+.talk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px clamp(24px, 5vw, 64px);
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 28px clamp(20px, 4vw, 40px) 20px;
+}
+#conversation { background: var(--paper); }
+.words { min-height: 9.5rem; }
+#caption { margin: 0; font-size: clamp(1.5rem, 3vw, 2.125rem); font-weight: 500; line-height: 1.28; text-wrap: pretty; }
+#heard { margin: 14px 0 0; color: var(--soft-ink); }
+
+#mic {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 12px;
+  width: 172px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+#mic:disabled { opacity: 1; color: var(--soft-ink); }
+.mic-circle { display: grid; place-items: center; width: 100px; height: 100px; border-radius: 50%; background: var(--cardigan); color: #fff; transition: background 0.2s; }
+.mic-circle svg { width: 44px; }
+#mic:hover:enabled .mic-circle { background: #174b51; }
+#mic:disabled .mic-circle { background: var(--floor); }
+#mic[data-state="listening"] .mic-circle { background: var(--listening); animation: listening 1.4s ease-out infinite; }
+@keyframes listening {
+  from { box-shadow: 0 0 0 0 rgb(179 54 43 / 0.45); }
+  to { box-shadow: 0 0 0 22px rgb(179 54 43 / 0); }
 }
 
-#heard { min-height: 1.55em; margin: 16px 0 0; }
+#mic-label { white-space: pre-line; }
+@media (hover: hover) and (pointer: fine) {
+  #mic[data-state="ready"] #mic-label::after { content: "or press space"; display: block; color: var(--soft-ink); font-weight: 400; }
+}
 
-.row { display: flex; gap: 8px; }
-.row input { flex: 1; min-width: 0; }
+#typing { grid-column: 1 / -1; }
+summary { display: inline-block; padding: 6px 0; cursor: pointer; color: var(--soft-ink); text-decoration: underline; text-underline-offset: 4px; }
+#typed { display: flex; gap: 8px; padding: 6px 0; }
+#typed input { flex: 1; min-width: 0; }
 
-#problem { margin: 20px 0 0; color: var(--listening); }
-#problem:empty { display: none; }
+/* Everything that is not Margaret */
+.sheet { max-width: 860px; min-height: 100dvh; margin: 0 auto; padding: clamp(28px, 6vw, 64px); background: var(--paper); }
+.sheet .primary { padding: 0 32px; }
+
+.journey { margin-bottom: 36px; }
+.faces { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 14px; }
+.face { flex: none; width: 84px; height: 84px; padding: 4px; border: 3px solid transparent; background: var(--wall); }
+.face svg { display: block; width: 100%; height: 100%; }
+.face[aria-pressed="true"] { border-color: var(--cardigan); }
+.moment { padding: 18px 20px 6px; border-left: 6px solid var(--wall); }
+.moment p { margin-bottom: 10px; }
+
+.area { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 8px 24px; padding: 24px 0 12px; border-top: 1.5px solid var(--line); }
+.area blockquote { margin: 0 0 12px; font-size: 1.3125rem; line-height: 1.35; }
+.figures { padding-top: 18px; border-top: 1.5px solid var(--line); color: var(--soft-ink); font-size: 1rem; }
+
+/* The practice tool has stepped in: her room is gone, so this is clearly not Margaret. */
+body[data-screen="stepout"], body[data-screen="ended"] { display: grid; place-items: center; padding: 16px; background: var(--lamplight); }
+#stepout, #ended { max-width: 640px; min-height: 0; border-radius: 8px; }
+#stepout-message { font-size: 1.3125rem; }
+#stepout button { width: 100%; margin-top: 12px; }
+.help { padding: 14px 18px; background: #fff; }
+/* This typeface puts a slash through 0, which must not confuse anyone in an emergency. */
+.help strong { font-family: "Segoe UI", system-ui, sans-serif; white-space: nowrap; }
+
+@media (max-width: 700px) {
+  #welcome { grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: start; gap: 24px; padding-top: 0; background: var(--wall); }
+  #door { width: auto; height: 200px; }
+  #done { min-height: 42px; padding: 0 14px; font-size: 1rem; }
+  .handover { padding-bottom: 28px; }
+  .talk { grid-template-columns: minmax(0, 1fr); padding-top: 20px; }
+  .words { min-height: 8rem; }
+  #mic { justify-self: center; }
+  .area { grid-template-columns: minmax(0, 1fr); }
+  .face { width: 68px; height: 68px; }
+}
+
+@media (max-height: 640px) and (min-width: 701px) {
+  .words { min-height: 7.5rem; }
+  .talk { padding-top: 18px; padding-bottom: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .door-leaf { transition: none; }
+  #mic[data-state="listening"] .mic-circle { animation: none; box-shadow: 0 0 0 8px rgb(179 54 43 / 0.3); }
+}
