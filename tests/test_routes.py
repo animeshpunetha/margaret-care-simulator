@@ -1,18 +1,22 @@
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 
+from app.adapters.kokoro_voice import KokoroVoice
 from app.adapters.memory_sessions import InMemorySessions
 from app.interfaces import ModelBusy, ModelNotConfigured, ModelUnavailable
 from app.main import Services, build_app
 from app.services.conversation import ConversationService
 from app.services.review import ReviewService
-from tests.fakes import FailingCoach, FailingResident, FakeCoach, FakeResident
+from tests.fakes import FailingCoach, FailingResident, FakeCoach, FakeResident, FakeVoice
 
 
-def web_client(resident, coach=None) -> TestClient:
+def web_client(resident, coach=None, voice=None) -> TestClient:
     sessions = InMemorySessions()
     review = ReviewService(coach or FakeCoach(), sessions)
-    return TestClient(build_app(Services(ConversationService(resident, sessions), review)))
+    services = Services(ConversationService(resident, sessions), review)
+    return TestClient(build_app(services, voice or FakeVoice()))
 
 
 def test_student_can_start_and_take_a_turn():
@@ -118,3 +122,14 @@ def test_failed_feedback_can_be_tried_again():
 
     for _ in range(2):
         assert web.post("/api/review", json={"session_id": session_id}).status_code == 502
+
+
+def test_speech():
+    response = web_client(FakeResident()).post("/api/speech", json={"text": "Hello dear."})
+    assert response.headers["content-type"] == "audio/wav"
+    assert response.content == b"audio of Hello dear."
+
+
+def test_browser_is_told_when_the_voice_is_not_set_up():
+    web = web_client(FakeResident(), voice=KokoroVoice(Path("no-such-folder")))
+    assert web.post("/api/speech", json={"text": "Hello dear."}).status_code == 503

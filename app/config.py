@@ -7,6 +7,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+MODEL_FOLDER = PROJECT_ROOT / "models"
 
 
 @dataclass(frozen=True)

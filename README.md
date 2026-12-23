@@ -26,13 +26,23 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Open `.env`, put your key after `GEMINI_API_KEY=`, save it, then run:
+Open `.env`, put your key after `GEMINI_API_KEY=` and save it.
+
+Download Margaret's voice. This is needed once, is about 120 MB, and also shows how fast it runs on your computer:
+
+```
+python -m tools.setup_voice
+```
+
+You can skip this. The browser's own voice is then used instead, which sounds more robotic.
+
+Start the app:
 
 ```
 uvicorn app.main:create_app --factory
 ```
 
-Open http://localhost:8000 and allow the microphone. Edge usually has more natural voices than Chrome.
+Open http://localhost:8000 and allow the microphone.
 
 The terminal shows how each turn changed Margaret's trust. It never shows what was said.
 
@@ -67,6 +77,11 @@ The check can miss things. It does not replace a trainer, and the help numbers o
 ## Privacy
 
 - Conversations are kept in memory only, never written to disk, and deleted when the session finishes or after an hour.
-- The browser may send your audio, and Margaret's words, to Google (Chrome) or Microsoft (Edge) for speech.
+- The browser may send your audio to Google (Chrome) or Microsoft (Edge) to turn it into text.
+- Margaret's voice is made on your computer. If the browser's voice is used instead, her words may be sent to the same companies.
 - What you say goes to Gemini as text.
 - On Gemini's free tier, Google may use that text to improve its products. Use invented names only.
+
+## Credits
+
+Margaret's voice is the "Heart" voice from [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), run with [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) (MIT).

@@ -26,6 +26,10 @@ class ModelNotConfigured(ModelUnavailable):
     """The API key is missing or was rejected."""
 
 
+class VoiceUnavailable(Exception):
+    """The voice is not set up. The browser can speak instead."""
+
+
 class SessionNotFound(Exception):
     """The session never existed or has expired."""
 
@@ -56,6 +60,12 @@ class FeedbackCoach(Protocol):
     """Looks back over a finished conversation."""
 
     def review(self, turns: Sequence[Turn]) -> CoachReview: ...
+
+
+class Voice(Protocol):
+    def speak(self, text: str) -> bytes:
+        """Return the text as WAV audio, or raise VoiceUnavailable."""
+        ...
 
 
 class SessionRepository(Protocol):

@@ -3,20 +3,27 @@
 import logging
 from typing import Annotated
 
-from fastapi import APIRouter, FastAPI, Request
+from fastapi import APIRouter, FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, StringConstraints
 
 from app.domain.distress import STEP_OUT_MESSAGES
 from app.domain.feedback import FeedbackArea
 from app.domain.session import InvalidSessionChange, SessionStatus, StudentMessage
-from app.interfaces import ModelBusy, ModelNotConfigured, ModelUnavailable, SessionNotFound
+from app.interfaces import (
+    ModelBusy,
+    ModelNotConfigured,
+    ModelUnavailable,
+    SessionNotFound,
+    Voice,
+    VoiceUnavailable,
+)
 from app.services.conversation import ConversationService, StepOut
 from app.services.review import ReviewService, SessionReport
 
 logger = logging.getLogger(__name__)
 
-StudentText = Annotated[
+ShortText = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)
 ]
 
@@ -31,7 +38,7 @@ class SessionRequest(BaseModel):
 
 
 class TurnRequest(SessionRequest):
-    text: StudentText
+    text: ShortText
     interrupted: bool = False
     words_per_minute: int | None = Field(default=None, ge=1, le=1000)
 
@@ -41,6 +48,10 @@ class TurnResponse(BaseModel):
 
     reply: str
     status: SessionStatus
+
+
+class SpeechRequest(BaseModel):
+    text: ShortText
 
 
 class AreaResponse(BaseModel):
@@ -57,7 +68,7 @@ class ReviewResponse(BaseModel):
 
 
 def create_router(
-    conversation: ConversationService, review: ReviewService, opening_line: str
+    conversation: ConversationService, review: ReviewService, voice: Voice, opening_line: str
 ) -> APIRouter:
     router = APIRouter(prefix="/api")
 
@@ -87,6 +98,10 @@ def create_router(
     def finish_with_feedback(request: SessionRequest) -> ReviewResponse:
         return _to_review_response(review.finish(request.session_id))
 
+    @router.post("/speech")
+    def speak(request: SpeechRequest) -> Response:
+        return Response(voice.speak(request.text), media_type="audio/wav")
+
     return router
 
 
@@ -110,6 +125,7 @@ _ERROR_RESPONSES: dict[type[Exception], tuple[int, str]] = {
     InvalidSessionChange: (409, "That isn't possible right now. Please start a new session."),
     ModelBusy: (429, "The practice tool is busy. Please wait a minute and try again."),
     ModelNotConfigured: (503, "The Gemini API key is missing or not accepted. Check the .env file."),
+    VoiceUnavailable: (503, "Margaret's voice is not set up."),
     ModelUnavailable: (502, "Margaret didn't catch that. Please try again."),
 }
 

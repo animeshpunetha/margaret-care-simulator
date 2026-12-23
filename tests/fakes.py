@@ -33,6 +33,11 @@ class FakeResident:
         )
 
 
+class FakeVoice:
+    def speak(self, text: str) -> bytes:
+        return f"audio of {text}".encode()
+
+
 class FakeCoach:
     """Gives the same feedback for every area."""
 

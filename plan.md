@@ -3,7 +3,7 @@
 **Owner:** Animesh Punetha
 **Planned:** 23 December 2026
 **Target submission:** 26 December 2026 (final deadline: 28 December 2026)
-**Status:** Phases 1 to 4 work with the real AI. Next: fix the voice, then final testing and submission.
+**Status:** Phases 1 to 4 work with the real AI. Her new voice is built in and tested offline. Next: try it on the laptop, then final testing and submission.
 
 ---
 
@@ -72,8 +72,8 @@ Talking avatar, lip sync, user accounts, database, trainer dashboard, multiple s
 |---|---|---|
 | Web page | HTML, CSS, plain JavaScript | One screen, so no framework or build step |
 | Speech to text | Web Speech API (Chrome) | Free, no setup |
-| Voice output | Browser speech synthesis | Free and quick to start |
-| Voice output, optional | Gemini text to speech | Should sound more natural, but adds cost and delay |
+| Margaret's voice | Kokoro (`kokoro-onnx`, voice `af_heart`) | Natural, free, runs on this computer, no daily limit |
+| Backup voice, and the step-out voice | Browser speech synthesis | Always available, even if the server is not |
 | Server | Python 3.11+, FastAPI, Uvicorn | Simple, and keeps the API key off the browser |
 | Data checking | Pydantic | Checks data coming from the browser and the AI |
 | Margaret's replies | `gemini-3.1-flash-lite` | Low cost, free tier |
@@ -107,6 +107,7 @@ The code follows SOLID principles and uses a pattern only where it solves a real
 |---|---|---|
 | `ResidentModel` | `GeminiResident` | Swap AI provider, or use a fake one in tests |
 | `FeedbackCoach` | `GeminiCoach` | Uses a different model and changes for different reasons |
+| `Voice` | `KokoroVoice` | Swap voice provider, or use a fake one in tests |
 | `SessionRepository` | `InMemorySessions` | SQLite is a planned next step |
 
 ### Who depends on whom
@@ -129,7 +130,7 @@ routes -> services -> domain rules
 | Adapter | Yes | Wraps Gemini and turns its errors into our own |
 | Repository | Yes | Hides where sessions are kept |
 | Dependency Injection | Yes | Parts are passed in through constructors |
-| Strategy | Yes, in the browser | Swaps the free voice for Gemini's voice, if we add it |
+| Strategy | Yes, in the browser | `NaturalVoice` and `BrowserVoice` work the same way, so one can replace the other |
 | Decorator | Yes | `FallbackCoach` wraps two coaches and looks like one, so nothing else changes |
 | State | No | Three statuses need a few checks inside `Session`, not a class each |
 | Factory, Observer, Command, Singleton | No | Nothing here needs them yet |
@@ -150,7 +151,7 @@ margaret-care-simulator/
     main.py                  creates and connects everything
     routes.py                web routes only, no logic
     config.py                reads .env settings
-    interfaces.py            the three interfaces, their reply types and errors
+    interfaces.py            the interfaces, their reply types and errors
     domain/
       session.py             Session, Turn, status rules
       trust.py               behaviour labels, points, next_trust
@@ -167,6 +168,7 @@ margaret-care-simulator/
       gemini_coach.py        GeminiCoach
       gemini_prices.py       tokens to US dollars
       memory_sessions.py     InMemorySessions
+      kokoro_voice.py        KokoroVoice
     prompts/
       margaret.py            Margaret's backstory and rules
       coach.py               feedback instructions
@@ -174,12 +176,14 @@ margaret-care-simulator/
     index.html
     style.css
     app.js                   screens and server calls
-    voice.js                 microphone and speaking
+    voice.js                 microphone and the browser's voice
+    natural-voice.js         plays Kokoro one sentence at a time, with the browser as backup
     feedback.js              shows the feedback
   tools/
     try_scenarios.py         scripted students against the real AI
     check_distress.py        worrying and harmless lines against the real AI
     patience.py              waits when the free limit is reached
+    setup_voice.py           downloads the voice and times it
   tests/
     fakes.py                 fake resident and coach, no internet needed
     test_session.py
@@ -222,6 +226,7 @@ Changing AI provider means writing new adapters and changing `main.py`. The doma
 | `GET /api/health` | - | Whether the server is up and a key is set (never the key) |
 | `POST /api/session` | - | `session_id`, Margaret's first line |
 | `POST /api/turn` | `session_id`, `text`, `words_per_minute`, `interrupted` | `speaker`, `reply`, `mood`, `status` |
+| `POST /api/speech` | `text` | WAV audio, or 503 if the voice is not set up |
 | `POST /api/resume` | `session_id` | `status`, only after a distress pause |
 | `POST /api/review` | `session_id` | Feedback, reply times, cost. Then deletes the session |
 | `POST /api/end` | `session_id` | Nothing. Ends without feedback, after a step-out |
@@ -443,7 +448,8 @@ Assumes 15 turns, about 2,000 tokens in and 150 out per turn, and one feedback c
 | Feedback | $1.50 / $7.50 | $0.009 |
 | Browser speech and voice | Free | $0.000 |
 | **Total** | | **about $0.02** |
-| Optional Gemini voice (2.5 minutes, assuming 25 audio tokens per second) | $20.00 out | +$0.075 |
+| Kokoro voice (used) | Free | $0.000 |
+| Gemini voice, considered but not used (2.5 minutes, assuming 25 audio tokens per second) | $20.00 out | +$0.075 |
 
 Prices are from Google's Gemini API pricing page, looked up on 23 December 2026. Check them again before submitting: https://ai.google.dev/gemini-api/docs/pricing
 
@@ -512,7 +518,8 @@ Times are rough estimates of Animesh's own time with AI coding help. Total: abou
 - [ ] Run every test in section 13
 - [ ] Final design review using the checklist in section 4
 - [ ] Tidy the page
-- [ ] Replace the robotic voice: try Microsoft Edge first, then Gemini's voice
+- [x] Replace the robotic voice with Kokoro
+- [ ] Measure Kokoro's delay on the laptop
 
 ### Phase 6: Submission (1 hour, 26 Dec)
 - [ ] README tested from a fresh copy
@@ -521,7 +528,7 @@ Times are rough estimates of Animesh's own time with AI coding help. Total: abou
 - [ ] No API key anywhere in the repo or its history
 - [ ] Submit
 
-**If time runs short, cut in this order:** Gemini voice, visual polish, live link.
+**If time runs short, cut in this order:** visual polish, live link.
 **Never cut:** memory, the kind/rushed difference, the distress step-out, feedback.
 
 ---

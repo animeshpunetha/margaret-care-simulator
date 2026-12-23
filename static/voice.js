@@ -90,8 +90,9 @@ export class BrowserVoice {
     this.synth?.getVoices(); // asks the browser to load its voices early
   }
 
-  /** Resolves when speaking finishes, is cancelled, or is not possible. */
-  speak(text) {
+  /** Calls `onStart` as she begins. Resolves when she finishes, is cancelled, or cannot speak. */
+  speak(text, onStart = () => {}) {
+    onStart();
     if (!this.synth) return Promise.resolve();
     return new Promise((resolve) => {
       // Kept on `this` because Chrome can drop an utterance that nothing refers to.

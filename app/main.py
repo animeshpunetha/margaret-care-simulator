@@ -9,8 +9,10 @@ from fastapi.staticfiles import StaticFiles
 from app.adapters.gemini_client import GeminiClient
 from app.adapters.gemini_coach import GeminiCoach
 from app.adapters.gemini_resident import GeminiResident
+from app.adapters.kokoro_voice import KokoroVoice
 from app.adapters.memory_sessions import InMemorySessions
-from app.config import PROJECT_ROOT, load_settings
+from app.config import MODEL_FOLDER, PROJECT_ROOT, load_settings
+from app.interfaces import Voice
 from app.prompts.margaret import OPENING_LINE
 from app.routes import create_router, register_error_handlers
 from app.services.conversation import ConversationService
@@ -33,7 +35,7 @@ class Services:
 def create_app() -> FastAPI:
     logging.basicConfig(format="%(message)s")
     logging.getLogger("app").setLevel(logging.INFO)
-    return build_app(create_services())
+    return build_app(create_services(), KokoroVoice(MODEL_FOLDER))
 
 
 def create_services() -> Services:
@@ -50,9 +52,9 @@ def create_services() -> Services:
     return Services(ConversationService(resident, sessions), ReviewService(coach, sessions))
 
 
-def build_app(services: Services) -> FastAPI:
+def build_app(services: Services, voice: Voice) -> FastAPI:
     app = FastAPI(title="Margaret Care Simulator")
-    app.include_router(create_router(services.conversation, services.review, OPENING_LINE))
+    app.include_router(create_router(services.conversation, services.review, voice, OPENING_LINE))
     register_error_handlers(app)
     app.mount("/", StaticFiles(directory=PROJECT_ROOT / "static", html=True))
     return app

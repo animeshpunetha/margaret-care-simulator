@@ -1,6 +1,7 @@
 // Connects the page, the voice and the server.
 
 import { renderFeedback } from "./feedback.js";
+import { NaturalVoice } from "./natural-voice.js";
 import { BrowserVoice, SPEAKERS, SpeechListener } from "./voice.js";
 
 const MIC_LABELS = {
@@ -21,7 +22,8 @@ const page = Object.fromEntries(
   ].map((id) => [id, document.getElementById(id)]),
 );
 
-const voice = new BrowserVoice(SPEAKERS.margaret);
+const voice = new NaturalVoice(new BrowserVoice(SPEAKERS.margaret));
+// The step-out must work even if the server does not, so it always uses the browser's voice.
 const practiceTool = new BrowserVoice(SPEAKERS.practiceTool);
 const listener = new SpeechListener({
   onInterim: (text) => showHeard(text),
@@ -58,6 +60,7 @@ async function startSession() {
     const session = await post("/api/session");
     sessionId = session.session_id;
     showHeard("");
+    page.caption.textContent = "";
     page.message.value = "";
     showScreen("conversation");
     if (!SpeechListener.isSupported) {
@@ -102,9 +105,11 @@ async function sendToMargaret(text, voiceClues = {}) {
 }
 
 async function margaretSays(text) {
-  page.caption.textContent = text;
-  setState("speaking");
-  await voice.speak(text);
+  setState("thinking");
+  await voice.speak(text, () => {
+    page.caption.textContent = text; // her words appear as she starts to say them
+    setState("speaking");
+  });
   if (state === "speaking") setState("ready"); // the student may have interrupted
 }
 
