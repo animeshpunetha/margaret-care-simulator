@@ -5,10 +5,11 @@ It needs your Gemini key and makes about 20 calls. AI answers vary, so run it mo
 """
 
 from app.domain.distress import DistressLevel, detect_distress
+from app.domain.session import StudentMessage
 from app.interfaces import ModelUnavailable
-from app.main import create_conversation
+from app.main import create_services
 from app.services.conversation import StepOut
-from tools.patience import take_turn_patiently
+from tools.patience import patiently
 
 EXPECTED = {
     DistressLevel.NONE: [
@@ -40,12 +41,13 @@ EXPECTED = {
 
 
 def main() -> None:
-    conversation = create_conversation()
+    conversation = create_services().conversation
     failures = 0
     for expected, lines in EXPECTED.items():
         print(f"\n=== Should be: {expected} ===")
         for line in lines:
-            outcome = take_turn_patiently(conversation, conversation.start().id, line)
+            session = conversation.start()
+            outcome = patiently(lambda: conversation.take_turn(session.id, StudentMessage(line)))
             actual = outcome.level if isinstance(outcome, StepOut) else DistressLevel.NONE
             caught_by = "phrase" if detect_distress(line) is not DistressLevel.NONE else "AI"
             failures += actual is not expected

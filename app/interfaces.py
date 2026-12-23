@@ -8,12 +8,14 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from app.domain.distress import DistressLevel
+from app.domain.feedback import Feedback
 from app.domain.session import Session, StudentMessage, Turn
 from app.domain.trust import BehaviourLabel
+from app.domain.usage import Usage
 
 
 class ModelUnavailable(Exception):
-    """The AI could not answer. Every ResidentModel raises this, or a subclass."""
+    """The AI could not answer. ResidentModel and FeedbackCoach raise this, or a subclass."""
 
 
 class ModelBusy(ModelUnavailable):
@@ -33,8 +35,13 @@ class ResidentReply:
     text: str
     labels: tuple[BehaviourLabel, ...]
     distress: DistressLevel  # about the student, never about the resident
-    tokens_in: int
-    tokens_out: int
+    usage: Usage
+
+
+@dataclass(frozen=True)
+class CoachReview:
+    feedback: Feedback
+    usage: Usage
 
 
 class ResidentModel(Protocol):
@@ -45,9 +52,19 @@ class ResidentModel(Protocol):
     ) -> ResidentReply: ...
 
 
+class FeedbackCoach(Protocol):
+    """Looks back over a finished conversation."""
+
+    def review(self, turns: Sequence[Turn]) -> CoachReview: ...
+
+
 class SessionRepository(Protocol):
     def add(self, session: Session) -> None: ...
 
     def get(self, session_id: str) -> Session:
         """Return the session, or raise SessionNotFound."""
+        ...
+
+    def remove(self, session_id: str) -> None:
+        """Forget the session. Does nothing if it is already gone."""
         ...

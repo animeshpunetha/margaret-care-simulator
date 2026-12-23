@@ -11,10 +11,11 @@ from google import genai
 from google.genai import errors, types
 from pydantic import BaseModel, ValidationError
 
+from app.adapters.gemini_prices import cost_usd
+from app.domain.usage import Usage
 from app.interfaces import ModelBusy, ModelNotConfigured, ModelUnavailable
 
 # A slow or failed call gets one more try, so the student is not left waiting or asked to repeat.
-TIMEOUT_MS = 10_000
 RETRY = types.HttpRetryOptions(
     attempts=2, initial_delay=0.5, http_status_codes=[500, 502, 503, 504]
 )
@@ -31,17 +32,16 @@ class Message:
 @dataclass(frozen=True)
 class Completion(Generic[Answer]):
     answer: Answer
-    tokens_in: int
-    tokens_out: int
+    usage: Usage
 
 
 class GeminiClient:
-    def __init__(self, api_key: str) -> None:
+    def __init__(self, api_key: str, timeout_ms: int) -> None:
         # Without a key the app still starts, so it can explain what is missing.
         self._client = (
             genai.Client(
                 api_key=api_key,
-                http_options=types.HttpOptions(timeout=TIMEOUT_MS, retry_options=RETRY),
+                http_options=types.HttpOptions(timeout=timeout_ms, retry_options=RETRY),
             )
             if api_key
             else None
@@ -70,7 +70,7 @@ class GeminiClient:
             raise _translate(error) from error
         except httpx2.HTTPError as error:
             raise ModelUnavailable("Could not reach Gemini") from error
-        return _to_completion(response, answer_type)
+        return Completion(_parse(response, answer_type), _usage(response, model))
 
 
 def _translate(error: errors.APIError) -> ModelUnavailable:
@@ -82,17 +82,16 @@ def _translate(error: errors.APIError) -> ModelUnavailable:
     return ModelUnavailable(message)
 
 
-def _to_completion(
-    response: types.GenerateContentResponse, answer_type: type[Answer]
-) -> Completion[Answer]:
+def _parse(response: types.GenerateContentResponse, answer_type: type[Answer]) -> Answer:
     try:
-        answer = answer_type.model_validate_json(response.text or "")
+        return answer_type.model_validate_json(response.text or "")
     except ValidationError as error:
         raise ModelUnavailable("Gemini's answer was empty or in the wrong shape") from error
-    usage = response.usage_metadata or types.GenerateContentResponseUsageMetadata()
-    return Completion(
-        answer=answer,
-        tokens_in=usage.prompt_token_count or 0,
-        # Thinking tokens are billed as output.
-        tokens_out=(usage.candidates_token_count or 0) + (usage.thoughts_token_count or 0),
-    )
+
+
+def _usage(response: types.GenerateContentResponse, model: str) -> Usage:
+    counts = response.usage_metadata or types.GenerateContentResponseUsageMetadata()
+    tokens_in = counts.prompt_token_count or 0
+    # Thinking tokens are billed as output.
+    tokens_out = (counts.candidates_token_count or 0) + (counts.thoughts_token_count or 0)
+    return Usage(tokens_in, tokens_out, cost_usd(model, tokens_in, tokens_out))

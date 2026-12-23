@@ -3,7 +3,7 @@
 **Owner:** Animesh Punetha
 **Planned:** 23 December 2026
 **Target submission:** 26 December 2026 (final deadline: 28 December 2026)
-**Status:** Phases 1 and 2 work with the real AI and microphone. Phase 3 code written and tested offline. Next: check it with the real AI.
+**Status:** Phases 1 to 3 work with the real AI. Phase 4 code written and tested offline. Next: check the feedback with the real AI.
 
 ---
 
@@ -149,13 +149,13 @@ margaret-care-simulator/
     main.py                  creates and connects everything
     routes.py                web routes only, no logic
     config.py                reads .env settings
-    costs.py                 tokens to US dollars
     interfaces.py            the three interfaces, their reply types and errors
     domain/
       session.py             Session, Turn, status rules
       trust.py               behaviour labels, points, next_trust
       distress.py            distress levels, detect_distress, step-out messages
       feedback.py            feedback data and quote check
+      usage.py               tokens and cost of the AI calls
     services/
       conversation.py        ConversationService
       review.py              ReviewService
@@ -163,6 +163,7 @@ margaret-care-simulator/
       gemini_client.py       shared Gemini call and error handling
       gemini_resident.py     GeminiResident
       gemini_coach.py        GeminiCoach
+      gemini_prices.py       tokens to US dollars
       memory_sessions.py     InMemorySessions
     prompts/
       margaret.py            Margaret's backstory and rules
@@ -172,6 +173,7 @@ margaret-care-simulator/
     style.css
     app.js                   screens and server calls
     voice.js                 microphone and speaking
+    feedback.js              shows the feedback
   tools/
     try_scenarios.py         scripted students against the real AI
     check_distress.py        worrying and harmless lines against the real AI
@@ -219,7 +221,8 @@ Changing AI provider means writing new adapters and changing `main.py`. The doma
 | `POST /api/session` | - | `session_id`, Margaret's first line |
 | `POST /api/turn` | `session_id`, `text`, `words_per_minute`, `interrupted` | `speaker`, `reply`, `mood`, `status` |
 | `POST /api/resume` | `session_id` | `status`, only after a distress pause |
-| `POST /api/end` | `session_id` | Feedback, reply times, cost |
+| `POST /api/review` | `session_id` | Feedback, reply times, cost. Then deletes the session |
+| `POST /api/end` | `session_id` | Nothing. Ends without feedback, after a step-out |
 
 ### Session status
 
@@ -359,14 +362,13 @@ class Turn:
     labels: tuple[BehaviourLabel, ...]
     trust_after: int
     reply_ms: int
-    tokens_in: int
-    tokens_out: int
 
 class Session:
     id: str
     status: SessionStatus      # active, paused or ended
     trust: int                 # starts at 4
-    turns: list[Turn]
+    turns: tuple[Turn, ...]
+    usage: Usage               # tokens and cost so far
     started_at: datetime
 
     def record_turn(self, turn: Turn) -> None: ...
@@ -490,15 +492,16 @@ Times are rough estimates of Animesh's own time with AI coding help. Total: abou
 - [x] AI check
 - [x] Neutral voice, paused screen, trainer message
 - [x] Continue and End buttons, with no Continue after a crisis
-- [ ] Run `tools/check_distress.py` with the real AI and tune the prompt
+- [x] Run `tools/check_distress.py` with the real AI and tune the prompt (first run 14 of 15, then 18 of 19; the last miss was an unneeded pause)
 
 **Done when:** real distress stops the session but "Are you upset, Margaret?" does not.
 
 ### Phase 4: Feedback, time and cost (45 min, 25 Dec)
-- [ ] `FeedbackCoach` interface
-- [ ] `GeminiCoach`, `ReviewService` and quote check
-- [ ] Reply time recorded for each turn
-- [ ] Total session cost shown
+- [x] `FeedbackCoach` interface
+- [x] `GeminiCoach`, `ReviewService` and quote check
+- [x] Reply time recorded for each turn
+- [x] Total session cost shown
+- [ ] Read real feedback for a kind, a rushed and an "accepts no" student, and tune the prompt
 
 **Done when:** feedback is short, specific and fair, even if Margaret never agreed.
 

@@ -2,7 +2,7 @@
 
 A voice prototype where a care student practises a difficult conversation with Margaret, a fictional 82-year-old resident with mild memory loss who doesn't want a shower.
 
-**Status:** Phase 3 of 6. Margaret reacts to how you treat her, and the role play stops if the student seems genuinely distressed. See `plan.md` for what comes next.
+**Status:** Phase 4 of 6. Margaret reacts to how you treat her, the role play stops if the student seems genuinely distressed, and each session ends with short feedback and its cost. See `plan.md` for what comes next.
 
 ## Run it
 
@@ -46,7 +46,7 @@ python -m pytest
 
 ## See how she reacts to different students
 
-This plays four scripted students against the real AI, using about 20 calls:
+This plays four scripted students against the real AI and prints the feedback each one gets, using about 25 calls:
 
 ```
 python -m tools.try_scenarios
@@ -64,7 +64,7 @@ The check can miss things. It does not replace a trainer, and the help numbers o
 
 ## Privacy
 
-- Conversations are kept in memory for up to an hour and never written to disk.
+- Conversations are kept in memory only, never written to disk, and deleted when the session finishes or after an hour.
 - The browser may send your audio, and Margaret's words, to Google (Chrome) or Microsoft (Edge) for speech.
 - What you say goes to Gemini as text.
 - On Gemini's free tier, Google may use that text to improve its products. Use invented names only.

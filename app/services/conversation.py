@@ -51,6 +51,7 @@ class ConversationService:
         reply = self._resident.reply(session.turns, message, session.trust)
         reply_ms = round((time.perf_counter() - started) * 1000)
 
+        session.record_usage(reply.usage)
         if reply.distress is not DistressLevel.NONE:
             return _step_out(session, reply.distress)
 
@@ -63,8 +64,6 @@ class ConversationService:
             labels=labels,
             trust_after=next_trust(session.trust, labels),
             reply_ms=reply_ms,
-            tokens_in=reply.tokens_in,
-            tokens_out=reply.tokens_out,
         )
         _log_turn(session.trust, turn)
         session.record_turn(turn)
@@ -74,7 +73,8 @@ class ConversationService:
         self._sessions.get(session_id).resume()
 
     def end(self, session_id: str) -> None:
-        self._sessions.get(session_id).end()
+        """Stop without feedback, and forget the conversation."""
+        self._sessions.remove(session_id)
 
 
 def _step_out(session: Session, level: DistressLevel) -> StepOut:

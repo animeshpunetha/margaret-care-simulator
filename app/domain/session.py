@@ -5,6 +5,7 @@ from datetime import datetime
 from enum import StrEnum
 
 from app.domain.trust import STARTING_TRUST, BehaviourLabel
+from app.domain.usage import Usage
 
 FAST_WORDS_PER_MINUTE = 190
 
@@ -41,8 +42,6 @@ class Turn:
     labels: tuple[BehaviourLabel, ...]
     trust_after: int
     reply_ms: int
-    tokens_in: int
-    tokens_out: int
 
 
 class Session:
@@ -51,6 +50,7 @@ class Session:
         self.started_at = started_at
         self._status = SessionStatus.ACTIVE
         self._turns: list[Turn] = []
+        self._usage = Usage()
 
     @property
     def status(self) -> SessionStatus:
@@ -63,6 +63,14 @@ class Session:
     @property
     def trust(self) -> int:
         return self._turns[-1].trust_after if self._turns else STARTING_TRUST
+
+    @property
+    def usage(self) -> Usage:
+        """Everything the AI used, including calls that ended in a step-out."""
+        return self._usage
+
+    def record_usage(self, usage: Usage) -> None:
+        self._usage += usage
 
     def record_turn(self, turn: Turn) -> None:
         self.require(SessionStatus.ACTIVE)

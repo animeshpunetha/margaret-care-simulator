@@ -3,13 +3,16 @@ from fastapi.testclient import TestClient
 
 from app.adapters.memory_sessions import InMemorySessions
 from app.interfaces import ModelBusy, ModelNotConfigured, ModelUnavailable
-from app.main import build_app
+from app.main import Services, build_app
 from app.services.conversation import ConversationService
-from tests.fakes import FailingResident, FakeResident
+from app.services.review import ReviewService
+from tests.fakes import FailingCoach, FailingResident, FakeCoach, FakeResident
 
 
-def web_client(resident) -> TestClient:
-    return TestClient(build_app(ConversationService(resident, InMemorySessions())))
+def web_client(resident, coach=None) -> TestClient:
+    sessions = InMemorySessions()
+    review = ReviewService(coach or FakeCoach(), sessions)
+    return TestClient(build_app(Services(ConversationService(resident, sessions), review)))
 
 
 def test_student_can_start_and_take_a_turn():
@@ -86,8 +89,32 @@ def test_crisis_cannot_be_resumed():
     assert web.post("/api/resume", json={"session_id": session_id}).status_code == 409
 
 
-def test_student_can_end():
+def test_student_can_end_without_feedback():
     web = web_client(FakeResident())
     session_id = web.post("/api/session").json()["session_id"]
     assert web.post("/api/end", json={"session_id": session_id}).status_code == 204
-    assert say(web, session_id, "Hello").status_code == 409
+    assert say(web, session_id, "Hello").status_code == 404
+
+
+def test_student_can_finish_with_feedback():
+    web = web_client(FakeResident(), FakeCoach(quote="How are you"))
+    session_id = web.post("/api/session").json()["session_id"]
+    say(web, session_id, "How are you?")
+    say(web, session_id, "Would you like some tea?")
+
+    review = web.post("/api/review", json={"session_id": session_id}).json()
+
+    assert [notes["area"] for notes in review["feedback"]] == ["communication", "consent", "dignity"]
+    assert review["feedback"][0]["quote"] == "How are you"
+    assert len(review["reply_times_ms"]) == 2
+    assert review["cost_usd"] == pytest.approx(0.012)
+
+
+def test_failed_feedback_can_be_tried_again():
+    web = web_client(FakeResident(), FailingCoach(ModelUnavailable()))
+    session_id = web.post("/api/session").json()["session_id"]
+    say(web, session_id, "How are you?")
+    say(web, session_id, "Would you like some tea?")
+
+    for _ in range(2):
+        assert web.post("/api/review", json={"session_id": session_id}).status_code == 502

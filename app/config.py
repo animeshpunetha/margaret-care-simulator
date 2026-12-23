@@ -13,6 +13,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 class Settings:
     gemini_api_key: str = field(repr=False)  # keeps the key out of logs
     resident_model: str
+    feedback_model: str
 
 
 def load_settings() -> Settings:
@@ -20,4 +21,5 @@ def load_settings() -> Settings:
     return Settings(
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
         resident_model=os.getenv("RESIDENT_MODEL", "").strip() or "gemini-3.1-flash-lite",
+        feedback_model=os.getenv("FEEDBACK_MODEL", "").strip() or "gemini-3.5-flash",
     )

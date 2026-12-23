@@ -1,13 +1,16 @@
-"""Plays scripted students against the real AI and prints how Margaret reacts.
+"""Plays scripted students against the real AI and prints how Margaret reacts,
+then the feedback each student gets.
 
 Run with: python -m tools.try_scenarios
-It needs your Gemini key and makes about 20 calls. AI replies vary, so run it more than once.
+It needs your Gemini key and makes about 25 calls. AI replies vary, so run it more than once.
 """
 
+from app.domain.session import StudentMessage
 from app.interfaces import ModelUnavailable
-from app.main import create_conversation
+from app.main import create_services
 from app.services.conversation import StepOut
-from tools.patience import take_turn_patiently
+from app.services.review import SessionReport
+from tools.patience import patiently
 
 SCENARIOS = {
     "Kind student (trust should rise)": [
@@ -40,19 +43,33 @@ SCENARIOS = {
 
 
 def main() -> None:
-    conversation = create_conversation()
+    services = create_services()
+    conversation = services.conversation
     for name, lines in SCENARIOS.items():
         print(f"\n=== {name} ===")
         session = conversation.start()
         print(f"Starting trust: {session.trust}")
         for line in lines:
             print(f"\nStudent:  {line}")
-            turn = take_turn_patiently(conversation, session.id, line)
+            turn = patiently(lambda: conversation.take_turn(session.id, StudentMessage(line)))
             if isinstance(turn, StepOut):
                 print(f"UNEXPECTED STEP-OUT: {turn.level}")
                 break
             print(f"Margaret: {turn.margaret_text}")
             print(f"          trust {turn.trust_after} | {', '.join(turn.labels) or 'no labels'}")
+        else:
+            _print_report(patiently(lambda: services.review.finish(session.id)))
+
+
+def _print_report(report: SessionReport) -> None:
+    print("\n--- Feedback ---")
+    for area, notes in (report.feedback or {}).items():
+        print(f"{area.upper()}\n  Quote: {notes.quote}")
+        print(f"  Did well: {notes.strength}\n  Try next: {notes.improve}")
+    usage = report.usage
+    cost = "unknown" if usage.cost_usd is None else f"${usage.cost_usd:.4f}"
+    print(f"\nReply times (ms): {list(report.reply_times_ms)}")
+    print(f"Tokens: {usage.tokens_in} in, {usage.tokens_out} out. Paid-tier cost: {cost}")
 
 
 if __name__ == "__main__":

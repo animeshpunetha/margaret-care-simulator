@@ -45,8 +45,7 @@ class GeminiResident:
             text=completion.answer.reply,
             labels=tuple(label for label in completion.answer.labels if label in LABELS_FOR_AI),
             distress=completion.answer.student_distress,
-            tokens_in=completion.tokens_in,
-            tokens_out=completion.tokens_out,
+            usage=completion.usage,
         )
 
 

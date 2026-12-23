@@ -29,6 +29,9 @@ class InMemorySessions:
         except KeyError:
             raise SessionNotFound(session_id) from None
 
+    def remove(self, session_id: str) -> None:
+        self._sessions.pop(session_id, None)
+
     def _remove_expired(self) -> None:
         oldest_allowed = self._now() - MAX_AGE
         self._sessions = {

@@ -8,9 +8,11 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, StringConstraints
 
 from app.domain.distress import STEP_OUT_MESSAGES
+from app.domain.feedback import FeedbackArea
 from app.domain.session import InvalidSessionChange, SessionStatus, StudentMessage
 from app.interfaces import ModelBusy, ModelNotConfigured, ModelUnavailable, SessionNotFound
 from app.services.conversation import ConversationService, StepOut
+from app.services.review import ReviewService, SessionReport
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +43,22 @@ class TurnResponse(BaseModel):
     status: SessionStatus
 
 
-def create_router(conversation: ConversationService, opening_line: str) -> APIRouter:
+class AreaResponse(BaseModel):
+    area: FeedbackArea
+    strength: str | None
+    improve: str | None
+    quote: str | None
+
+
+class ReviewResponse(BaseModel):
+    feedback: list[AreaResponse] | None  # None when the conversation was too short to judge
+    reply_times_ms: list[int]
+    cost_usd: float | None
+
+
+def create_router(
+    conversation: ConversationService, review: ReviewService, opening_line: str
+) -> APIRouter:
     router = APIRouter(prefix="/api")
 
     @router.post("/session")
@@ -66,7 +83,25 @@ def create_router(conversation: ConversationService, opening_line: str) -> APIRo
     def end_session(request: SessionRequest) -> None:
         conversation.end(request.session_id)
 
+    @router.post("/review")
+    def finish_with_feedback(request: SessionRequest) -> ReviewResponse:
+        return _to_review_response(review.finish(request.session_id))
+
     return router
+
+
+def _to_review_response(report: SessionReport) -> ReviewResponse:
+    feedback = report.feedback and [
+        AreaResponse(
+            area=area, strength=notes.strength, improve=notes.improve, quote=notes.quote
+        )
+        for area, notes in report.feedback.items()
+    ]
+    return ReviewResponse(
+        feedback=feedback,
+        reply_times_ms=list(report.reply_times_ms),
+        cost_usd=report.usage.cost_usd,
+    )
 
 
 # FastAPI picks the most specific error type, so subclasses keep their own message.
