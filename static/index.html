@@ -6,6 +6,7 @@
   <title>Margaret Care Simulator</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="portrait.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -25,6 +26,103 @@
     </section>
 
     <section id="conversation" hidden>
+      <svg id="portrait" viewBox="0 0 640 290" preserveAspectRatio="xMidYMid slice" role="img" data-mood="guarded" data-speaking="false">
+        <title id="portrait-title">Margaret</title>
+        <defs>
+          <clipPath id="window-pane"><rect x="74" y="42" width="108" height="122"/></clipPath>
+          <clipPath id="left-eye"><ellipse cx="300" cy="131" rx="7.5" ry="6.5"/></clipPath>
+          <clipPath id="right-eye"><ellipse cx="340" cy="131" rx="7.5" ry="6.5"/></clipPath>
+        </defs>
+
+        <!-- Room -->
+        <rect width="640" height="290" fill="#c3d5d2"/>
+        <rect y="248" width="640" height="42" fill="#a9bfbb"/>
+        <g>
+          <rect x="66" y="34" width="124" height="138" rx="4" fill="#f8fbfa"/>
+          <rect x="74" y="42" width="108" height="122" fill="#cfe6f1"/>
+          <g clip-path="url(#window-pane)">
+          <circle cx="92" cy="152" r="26" fill="#7fa87c"/><circle cx="128" cy="160" r="30" fill="#6b976b"/><circle cx="166" cy="150" r="26" fill="#8cb386"/>
+          <circle cx="98" cy="136" r="4" fill="#e58a8a"/><circle cx="132" cy="140" r="4" fill="#f0c060"/><circle cx="160" cy="134" r="4" fill="#e58a8a"/>
+          </g>
+          <path d="M126 42v122M74 102h108" stroke="#f8fbfa" stroke-width="5"/>
+          <rect x="60" y="168" width="136" height="9" rx="3" fill="#f8fbfa"/>
+        </g>
+        <!-- Side table with her radio and tea -->
+        <g>
+          <rect x="478" y="196" width="124" height="9" rx="3" fill="#8a6248"/>
+          <path d="M492 205v85M588 205v85" stroke="#8a6248" stroke-width="7"/>
+          <rect x="528" y="152" width="66" height="44" rx="8" fill="#d8a24a"/>
+          <circle cx="547" cy="175" r="12" fill="#5b4636"/><circle cx="547" cy="175" r="5" fill="#8a6f5a"/>
+          <rect x="566" y="164" width="20" height="8" rx="2" fill="#fbf3df"/><circle cx="576" cy="183" r="4" fill="#5b4636"/>
+          <path d="M582 152l14-30" stroke="#5b4636" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M487 176h26v8a11 11 0 0 1-11 11h-4a11 11 0 0 1-11-11z" fill="#f8fbfa"/>
+          <path d="M513 179h4a5 5 0 0 1 0 10h-5" fill="none" stroke="#f8fbfa" stroke-width="3"/>
+        </g>
+        <!-- Armchair -->
+        <path d="M212 290V120q0-62 62-62h92q62 0 62 62v170z" fill="#a9645c"/>
+        <path d="M230 290V126q0-50 50-50h80q50 0 50 50v164z" fill="#bb766d"/>
+        <rect x="184" y="214" width="50" height="90" rx="22" fill="#a9645c"/><rect x="406" y="214" width="50" height="90" rx="22" fill="#a9645c"/>
+
+        <!-- Body: cardigan and blouse -->
+        <path d="M232 290q0-74 62-86h52q62 12 62 86z" fill="#2f7076"/>
+        <path d="M296 203l24 46 24-46-10-14h-28z" fill="#fbf3e6"/>
+        <path d="M320 249v41" stroke="#245a5f" stroke-width="3"/>
+        <circle cx="328" cy="264" r="3.5" fill="#fbf3e6"/><circle cx="328" cy="282" r="3.5" fill="#fbf3e6"/>
+
+        <g class="head">
+          <!-- Hair behind -->
+          <g fill="#dfe3e3">
+            <circle cx="268" cy="118" r="21"/><circle cx="372" cy="118" r="21"/><circle cx="270" cy="146" r="16"/><circle cx="370" cy="146" r="16"/>
+            <circle cx="282" cy="92" r="24"/><circle cx="358" cy="92" r="24"/><circle cx="320" cy="78" r="30"/>
+          </g>
+          <path d="M307 172h26v24q-13 14-26 0z" fill="#dfb197"/>
+          <circle cx="273" cy="136" r="8" fill="#e8bda3"/><circle cx="367" cy="136" r="8" fill="#e8bda3"/>
+          <path d="M274 124q0-42 46-42t46 42v14q0 44-46 48-46-4-46-48z" fill="#f2cfb8"/>
+          <circle cx="273" cy="147" r="3" fill="#fbf3e6"/><circle cx="367" cy="147" r="3" fill="#fbf3e6"/>
+          <!-- Fringe -->
+          <g fill="#eef1f1">
+            <circle cx="287" cy="94" r="15"/><circle cx="308" cy="86" r="16"/><circle cx="332" cy="86" r="16"/><circle cx="353" cy="94" r="15"/>
+          </g>
+          <!-- Lines of a long life -->
+          <g fill="none" stroke="#d5a48a" stroke-width="1.6" stroke-linecap="round">
+            <path d="M302 154q-7 6-7 14M338 154q7 6 7 14M284 142q6 4 14 3M356 142q-6 4-14 3M306 107q14-3 28 0"/>
+          </g>
+          <g class="cheeks" fill="#e58f80"><circle cx="291" cy="152" r="8" opacity=".55"/><circle cx="349" cy="152" r="8" opacity=".55"/></g>
+
+          <g class="blink">
+            <g clip-path="url(#left-eye)"><rect x="290" y="122" width="20" height="18" fill="#fff"/><circle cx="301" cy="131.5" r="4.4" fill="#3f6478"/><circle cx="301" cy="131.5" r="2" fill="#1c2b33"/><rect class="lids" x="290" y="118" width="20" height="13" fill="#e3b79f"/></g>
+            <g clip-path="url(#right-eye)"><rect x="330" y="122" width="20" height="18" fill="#fff"/><circle cx="339" cy="131.5" r="4.4" fill="#3f6478"/><circle cx="339" cy="131.5" r="2" fill="#1c2b33"/><rect class="lids" x="330" y="118" width="20" height="13" fill="#e3b79f"/></g>
+          </g>
+          <g stroke="#98a1a4" stroke-width="4" stroke-linecap="round"><path class="brow left" d="M290 115h19"/><path class="brow right" d="M331 115h19"/></g>
+          <g fill="none" stroke="#5b4636" stroke-width="2.4"><circle cx="300" cy="132" r="14"/><circle cx="340" cy="132" r="14"/><path d="M314 131q6-4 12 0M286 130l-11-3M354 130l11-3"/></g>
+          <path d="M320 138q-5 10-1 12 3 1 5-1" fill="none" stroke="#cf9a80" stroke-width="2.2" stroke-linecap="round"/>
+
+          <!-- Mouths: upper lip, lower lip, then the line between them -->
+          <g transform="translate(320 167) scale(0.82) translate(-320 -167)">
+          <g class="mouth frown">
+            <path d="M306 173q8-12 11.5-12.5 2.5 1.5 5 0Q326 161 334 173q-14-11-28 0z" fill="#b5615b"/>
+            <path d="M306 173q14-11 28 0-14 1.5-28 0z" fill="#cb7a72"/>
+            <path d="M306 173q14-11 28 0" fill="none" stroke="#7c3336" stroke-width="1.8" stroke-linecap="round"/>
+          </g>
+          <g class="mouth flat">
+            <path d="M306 167q8-6 11.5-6 2.5 1.5 5 0 3.5 0 11.5 6z" fill="#b5615b"/>
+            <path d="M306 167h28q-14 11-28 0z" fill="#cb7a72"/>
+            <path d="M306 167h28" fill="none" stroke="#7c3336" stroke-width="1.8" stroke-linecap="round"/>
+          </g>
+          <g class="mouth smile">
+            <path d="M305 162q9 1 12.5 0 2.5 1.5 5 0 3.5 1 12.5 0-15 12-30 0z" fill="#b5615b"/>
+            <path d="M305 162q15 12 30 0-15 22-30 0z" fill="#cb7a72"/>
+            <path d="M305 162q15 12 30 0" fill="none" stroke="#7c3336" stroke-width="1.8" stroke-linecap="round"/>
+          </g>
+          <g class="mouth big-smile">
+            <path d="M302 159q18 36 36 0z" fill="#cb7a72"/>
+            <path d="M304.5 161q15.5 25 31 0z" fill="#fff"/>
+            <path d="M302 159q12 2.5 15.5 1.5 2.5 1.5 5 0 3.5 1 15.5-1.5-18 12-36 0z" fill="#b5615b"/>
+          </g>
+          <ellipse class="talking" cx="320" cy="167" rx="9" ry="6.5" fill="#6d2a2e" stroke="#c06c65" stroke-width="2.6"/>
+          </g>
+        </g>
+      </svg>
       <h1>Margaret</h1>
       <p id="caption" aria-live="polite"></p>
       <p id="heard"></p>

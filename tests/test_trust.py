@@ -1,6 +1,6 @@
 import pytest
 
-from app.domain.trust import BEHAVIOURS, BehaviourLabel as Label, next_trust
+from app.domain.trust import BEHAVIOURS, BehaviourLabel as Label, Mood, mood_for, next_trust
 
 
 @pytest.mark.parametrize(
@@ -23,3 +23,8 @@ def test_next_trust(trust, labels, expected):
 
 def test_every_label_has_points_and_a_meaning():
     assert set(BEHAVIOURS) == set(Label)
+
+
+def test_mood_follows_trust():
+    U, G, R, W = Mood.UPSET, Mood.GUARDED, Mood.RELAXING, Mood.WARM
+    assert [mood_for(trust) for trust in range(11)] == [U, U, U, G, G, G, R, R, W, W, W]

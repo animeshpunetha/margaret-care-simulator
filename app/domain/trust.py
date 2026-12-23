@@ -16,6 +16,16 @@ MAX_GAIN_PER_TURN = 1
 MAX_LOSS_PER_TURN = 2
 
 
+class Mood(StrEnum):
+    UPSET = "upset"
+    GUARDED = "guarded"
+    RELAXING = "relaxing"
+    WARM = "warm"
+
+
+_HIGHEST_TRUST_FOR = {Mood.UPSET: 2, Mood.GUARDED: 5, Mood.RELAXING: 7, Mood.WARM: HIGHEST_TRUST}
+
+
 class BehaviourLabel(StrEnum):
     ACKNOWLEDGED_FEELINGS = "acknowledged_feelings"
     OFFERED_CHOICE = "offered_choice"
@@ -67,6 +77,10 @@ def next_trust(trust: int, labels: Iterable[BehaviourLabel]) -> int:
     change = sum(BEHAVIOURS[label].points for label in set(labels))
     change = _clamp(change, -MAX_LOSS_PER_TURN, MAX_GAIN_PER_TURN)
     return _clamp(trust + change, LOWEST_TRUST, HIGHEST_TRUST)
+
+
+def mood_for(trust: int) -> Mood:
+    return next(mood for mood, highest in _HIGHEST_TRUST_FOR.items() if trust <= highest)
 
 
 def _clamp(value: int, lowest: int, highest: int) -> int:

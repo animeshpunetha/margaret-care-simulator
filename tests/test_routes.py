@@ -23,9 +23,10 @@ def test_student_can_start_and_take_a_turn():
     web = web_client(FakeResident("Hello Priya."))
     started = web.post("/api/session").json()
     assert "shower" in started["reply"]
+    assert started["mood"] == "guarded"
 
     response = web.post("/api/turn", json={"session_id": started["session_id"], "text": "I'm Priya."})
-    assert response.json() == {"reply": "Hello Priya.", "status": "active"}
+    assert response.json() == {"reply": "Hello Priya.", "status": "active", "mood": "guarded"}
 
 
 @pytest.mark.parametrize("text", ["", "   ", "x" * 1001])
@@ -52,8 +53,10 @@ def test_unknown_session_is_a_404():
     assert response.status_code == 404
 
 
-def test_home_page_loads():
-    assert "Margaret" in web_client(FakeResident()).get("/").text
+def test_home_page_loads_and_is_never_out_of_date():
+    response = web_client(FakeResident()).get("/")
+    assert "Margaret" in response.text
+    assert response.headers["cache-control"] == "no-cache"
 
 
 def test_voice_clues_reach_the_resident():
@@ -78,6 +81,7 @@ def test_distressed_student_is_sent_to_a_trainer_and_can_carry_on():
 
     stepped_out = say(web, session_id, "I can't do this, I'm shaking.").json()
     assert stepped_out["status"] == "paused"
+    assert stepped_out["mood"] is None
     assert "not Margaret" in stepped_out["reply"] and "trainer" in stepped_out["reply"]
     assert say(web, session_id, "Hello?").status_code == 409
 

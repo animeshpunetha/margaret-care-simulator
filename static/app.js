@@ -12,11 +12,18 @@ const MIC_LABELS = {
   speaking: "Tap to interrupt",
 };
 
+const MOOD_DESCRIPTIONS = {
+  upset: "Margaret looks upset",
+  guarded: "Margaret looks wary",
+  relaxing: "Margaret is starting to relax",
+  warm: "Margaret looks warm and at ease",
+};
+
 const SCREENS = ["welcome", "conversation", "feedback", "stepout", "ended"];
 
 const page = Object.fromEntries(
   [
-    ...SCREENS, "accent", "start", "caption", "heard", "mic", "typed", "message", "send", "done",
+    ...SCREENS, "accent", "start", "portrait", "portrait-title", "caption", "heard", "mic", "typed", "message", "send", "done",
     "feedback-title", "feedback-body", "again",
     "stepout-title", "stepout-message", "finish", "resume", "restart", "problem",
   ].map((id) => [id, document.getElementById(id)]),
@@ -61,12 +68,13 @@ async function startSession() {
     sessionId = session.session_id;
     showHeard("");
     page.caption.textContent = "";
+    showMood(session.mood);
     page.message.value = "";
     showScreen("conversation");
     if (!SpeechListener.isSupported) {
       showProblem("This browser can't listen. Please use Chrome or Edge, or type instead.");
     }
-    await margaretSays(session.reply);
+    await margaretSays(session.reply, session.mood);
   } catch (error) {
     showProblem(error.message);
   } finally {
@@ -92,9 +100,9 @@ async function sendToMargaret(text, voiceClues = {}) {
   showHeard(text);
   setState("thinking");
   try {
-    const { reply, status } = await post("/api/turn", { session_id: sessionId, text, ...voiceClues });
+    const { reply, status, mood } = await post("/api/turn", { session_id: sessionId, text, ...voiceClues });
     page.message.value = "";
-    if (status === "active") await margaretSays(reply);
+    if (status === "active") await margaretSays(reply, mood);
     else stepOut(reply, status);
   } catch (error) {
     if (error.status === 404 || error.status === 409) showScreen("welcome");
@@ -104,10 +112,11 @@ async function sendToMargaret(text, voiceClues = {}) {
   }
 }
 
-async function margaretSays(text) {
+async function margaretSays(text, mood) {
   setState("thinking");
   await voice.speak(text, () => {
     page.caption.textContent = text; // her words appear as she starts to say them
+    showMood(mood);
     setState("speaking");
   });
   if (state === "speaking") setState("ready"); // the student may have interrupted
@@ -166,10 +175,17 @@ function showScreen(name) {
 function setState(next) {
   state = next;
   page.mic.dataset.state = next;
+  page.portrait.dataset.speaking = next === "speaking";
   page.mic.textContent = MIC_LABELS[next];
   const waiting = next === "thinking" || next === "reviewing";
   page.mic.disabled = waiting || !SpeechListener.isSupported;
   page.send.disabled = page.done.disabled = waiting || next === "listening";
+}
+
+function showMood(mood) {
+  if (!(mood in MOOD_DESCRIPTIONS)) return; // keep her last expression rather than none
+  page.portrait.dataset.mood = mood;
+  page["portrait-title"].textContent = MOOD_DESCRIPTIONS[mood];
 }
 
 function showHeard(text) {

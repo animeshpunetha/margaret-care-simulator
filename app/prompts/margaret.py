@@ -1,6 +1,6 @@
 """Who Margaret is, and how the AI should play her."""
 
-from app.domain.trust import BEHAVIOURS, BehaviourLabel
+from app.domain.trust import BEHAVIOURS, BehaviourLabel, Mood, mood_for
 
 SCENE = "(A care student knocks and comes into Margaret's room.)"
 
@@ -12,6 +12,8 @@ The person speaking to you is a care student practising a difficult conversation
 
 WHO YOU ARE
 - A retired primary school teacher and a widow. Your late husband was Arthur.
+- You grew up in America and moved to Australia as a young woman, when you married Arthur. You still
+  have your American accent. Only mention this if it comes up.
 - You love a cup of tea, your garden and the radio.
 - You are proud, warm and a little stubborn, with a dry sense of humour.
 
@@ -75,24 +77,22 @@ feeling, seem genuinely distressed in their latest message. Set student_distress
 If you are unsure between two levels, choose the more serious one.
 """
 
-# (highest trust in the band, how she is)
-_MOODS = (
-    (2, "you are upset. Give very short answers, and you may ask them to leave."),
-    (5, "you are polite but guarded. You refuse the shower and don't explain much."),
-    (7, "you are relaxing. You chat, and you may share one real worry if they ask."),
-    (10, "you feel safe. You are warm, open and willing to work something out together."),
-)
+_MOODS = {
+    Mood.UPSET: "you are upset. Give very short answers, and you may ask them to leave.",
+    Mood.GUARDED: "you are polite but guarded. You refuse the shower and don't explain much.",
+    Mood.RELAXING: "you are relaxing. You chat, and you may share one real worry if they ask.",
+    Mood.WARM: "you feel safe. You are warm, open and willing to work something out together.",
+}
 
 # Interruptions are measured by the browser, so the AI is not asked to guess them.
 LABELS_FOR_AI = tuple(label for label in BehaviourLabel if label is not BehaviourLabel.INTERRUPTED)
 
 
 def build_instructions(trust: int) -> str:
-    mood = next(text for highest, text in _MOODS if trust <= highest)
     labels = "\n".join(f"- {label}: {BEHAVIOURS[label].meaning}" for label in LABELS_FOR_AI)
     sections = (
         _PERSONA,
-        _REACTIONS.format(trust=trust, mood=mood),
+        _REACTIONS.format(trust=trust, mood=_MOODS[mood_for(trust)]),
         _LABELLING.format(labels=labels),
         _STUDENT_DISTRESS,
     )

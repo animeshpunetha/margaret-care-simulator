@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field, StringConstraints
 from app.domain.distress import STEP_OUT_MESSAGES
 from app.domain.feedback import FeedbackArea
 from app.domain.session import InvalidSessionChange, SessionStatus, StudentMessage
+from app.domain.trust import Mood, mood_for
 from app.interfaces import (
     ModelBusy,
     ModelNotConfigured,
@@ -31,6 +32,7 @@ ShortText = Annotated[
 class SessionStarted(BaseModel):
     session_id: str
     reply: str
+    mood: Mood
 
 
 class SessionRequest(BaseModel):
@@ -48,6 +50,7 @@ class TurnResponse(BaseModel):
 
     reply: str
     status: SessionStatus
+    mood: Mood | None = None  # None when Margaret is not the one speaking
 
 
 class SpeechRequest(BaseModel):
@@ -74,7 +77,10 @@ def create_router(
 
     @router.post("/session")
     def start_session() -> SessionStarted:
-        return SessionStarted(session_id=conversation.start().id, reply=opening_line)
+        session = conversation.start()
+        return SessionStarted(
+            session_id=session.id, reply=opening_line, mood=mood_for(session.trust)
+        )
 
     @router.post("/turn")
     def take_turn(request: TurnRequest) -> TurnResponse:
@@ -84,7 +90,11 @@ def create_router(
             return TurnResponse(
                 reply=STEP_OUT_MESSAGES[outcome.level], status=outcome.session_status
             )
-        return TurnResponse(reply=outcome.margaret_text, status=SessionStatus.ACTIVE)
+        return TurnResponse(
+            reply=outcome.margaret_text,
+            status=SessionStatus.ACTIVE,
+            mood=mood_for(outcome.trust_after),
+        )
 
     @router.post("/resume", status_code=204)
     def resume_session(request: SessionRequest) -> None:

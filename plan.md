@@ -3,7 +3,7 @@
 **Owner:** Animesh Punetha
 **Planned:** 23 December 2026
 **Target submission:** 26 December 2026 (final deadline: 28 December 2026)
-**Status:** Phases 1 to 4 work with the real AI. Her new voice is built in and tested offline. Next: try it on the laptop, then final testing and submission.
+**Status:** Phases 1 to 4 work with the real AI. Her voice (Kokoro) runs well on the laptop, and her portrait is built. Next: final testing and submission.
 
 ---
 
@@ -154,7 +154,7 @@ margaret-care-simulator/
     interfaces.py            the interfaces, their reply types and errors
     domain/
       session.py             Session, Turn, status rules
-      trust.py               behaviour labels, points, next_trust
+      trust.py               behaviour labels, points, next_trust, moods
       distress.py            distress levels, detect_distress, step-out messages
       feedback.py            feedback data and quote check
       usage.py               tokens and cost of the AI calls
@@ -175,6 +175,7 @@ margaret-care-simulator/
   static/
     index.html
     style.css
+    portrait.css             how her drawing changes with her mood
     app.js                   screens and server calls
     voice.js                 microphone and the browser's voice
     natural-voice.js         plays Kokoro one sentence at a time, with the browser as backup
@@ -254,7 +255,7 @@ paused --End-------> ended
 
 ## 6. Margaret
 
-**Who she is (all fictional):** Margaret, 82, lives in an Australian care home. She is a retired primary school teacher and a widow; her late husband was called Arthur. She likes tea, her garden and the radio.
+**Who she is (all fictional):** Margaret, 82, lives in an Australian care home. She is a retired primary school teacher and a widow; her late husband was called Arthur. She grew up in America and moved to Australia when she married him, which explains her accent. She likes tea, her garden and the radio.
 
 **Why she doesn't want a shower:**
 - The bathroom is cold.
@@ -311,7 +312,7 @@ Starts at **4**, stays between **0 and 10**, and in one turn can rise by at most
 
 **Voice clues:** `interrupted` is set by the browser when the student starts talking over her. Fast speech (a starting point of 190+ words per minute, on messages of 8+ words) is passed to the AI as a hint only, because some people naturally speak fast.
 
-The student does not see the score during the conversation, so it doesn't become a game.
+The student does not see the score during the conversation, so it doesn't become a game. They read her face instead, as they would in real life: upset (0-2), guarded (3-5), relaxing (6-7) or warm (8-10).
 
 ---
 
@@ -519,7 +520,8 @@ Times are rough estimates of Animesh's own time with AI coding help. Total: abou
 - [ ] Final design review using the checklist in section 4
 - [ ] Tidy the page
 - [x] Replace the robotic voice with Kokoro
-- [ ] Measure Kokoro's delay on the laptop
+- [x] Measure Kokoro's delay on the laptop: 0.8 s to make 2.2 s of speech, 1.3 s to make 3.9 s
+- [x] Portrait with four moods that follow the trust score
 
 ### Phase 6: Submission (1 hour, 26 Dec)
 - [ ] README tested from a fresh copy

@@ -6,6 +6,7 @@
   --line: #afc0be;
   --accent: #1f5f66;
   --listening: #b3362b;
+  --card-space: clamp(24px, 6vw, 48px);
 }
 
 * { box-sizing: border-box; }
@@ -25,7 +26,7 @@ body {
 }
 
 main {
-  padding: clamp(24px, 6vw, 48px);
+  padding: var(--card-space);
   background: var(--card);
   border-radius: 20px;
 }
@@ -79,7 +80,7 @@ h1:focus { outline: none; }
 .note, #heard { color: var(--soft-ink); }
 
 #caption {
-  min-height: 4.2em;
+  min-height: 2.8em;
   margin: 0;
   font-size: clamp(1.375rem, 4.5vw, 1.75rem);
   line-height: 1.4;

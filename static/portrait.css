@@ -1,0 +1,61 @@
+/* Margaret in her room. app.js sets data-mood and data-speaking; this file decides how each looks. */
+
+#portrait {
+  display: block;
+  width: calc(100% + 2 * var(--card-space));
+  height: clamp(200px, min(46vw, 34vh), 290px);
+  margin: calc(-1 * var(--card-space)) calc(-1 * var(--card-space)) 24px;
+  border-radius: 20px 20px 0 0;
+}
+
+#portrait .brow, #portrait .lids, #portrait .head, #portrait .cheeks {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.6s ease, opacity 0.6s ease;
+}
+
+/* One mouth shows at a time: a still one that suits her mood, or a moving one while she speaks. */
+#portrait .mouth { opacity: 0; transition: opacity 0.3s ease; }
+#portrait[data-speaking="false"][data-mood="upset"] .mouth.frown,
+#portrait[data-speaking="false"][data-mood="guarded"] .mouth.flat,
+#portrait[data-speaking="false"][data-mood="relaxing"] .mouth.smile,
+#portrait[data-speaking="false"][data-mood="warm"] .mouth.big-smile { opacity: 1; }
+
+#portrait .cheeks { opacity: 0.25; }
+#portrait .lids { transform: translateY(-2.5px); }
+
+#portrait[data-mood="upset"] .brow.left { transform: translateY(1px) rotate(17deg); }
+#portrait[data-mood="upset"] .brow.right { transform: translateY(1px) rotate(-17deg); }
+#portrait[data-mood="upset"] .lids { transform: translateY(0.5px); }
+#portrait[data-mood="upset"] .head { transform: rotate(-4deg); }
+
+#portrait[data-mood="guarded"] .brow.left { transform: rotate(5deg); }
+#portrait[data-mood="guarded"] .brow.right { transform: rotate(-5deg); }
+#portrait[data-mood="guarded"] .lids { transform: translateY(-1px); }
+
+#portrait[data-mood="relaxing"] .brow { transform: translateY(-3px); }
+#portrait[data-mood="relaxing"] .cheeks { opacity: 0.5; }
+
+#portrait[data-mood="warm"] .brow { transform: translateY(-5px); }
+#portrait[data-mood="warm"] .cheeks { opacity: 0.85; }
+#portrait[data-mood="warm"] .head { transform: rotate(3deg); }
+
+#portrait .talking { opacity: 0; transform-box: fill-box; transform-origin: center; }
+#portrait[data-speaking="true"] .talking { opacity: 1; animation: talk 0.42s ease-in-out infinite alternate; }
+
+@keyframes talk {
+  0% { transform: scale(1, 0.25); }
+  45% { transform: scale(0.85, 1); }
+  100% { transform: scale(1.05, 0.5); }
+}
+
+#portrait .blink { transform-box: fill-box; transform-origin: center; animation: blink 5.5s infinite; }
+
+@keyframes blink {
+  0%, 95%, 100% { transform: scaleY(1); }
+  97.5% { transform: scaleY(0.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #portrait * { animation: none !important; transition: none !important; }
+}

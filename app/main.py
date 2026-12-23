@@ -3,7 +3,7 @@
 import logging
 from dataclasses import dataclass
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 from fastapi.staticfiles import StaticFiles
 
 from app.adapters.gemini_client import GeminiClient
@@ -32,6 +32,15 @@ class Services:
     review: ReviewService
 
 
+class FreshStaticFiles(StaticFiles):
+    """Makes the browser check for changes, so an old file is never mixed with new ones."""
+
+    def file_response(self, *args, **kwargs) -> Response:
+        response = super().file_response(*args, **kwargs)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 def create_app() -> FastAPI:
     logging.basicConfig(format="%(message)s")
     logging.getLogger("app").setLevel(logging.INFO)
@@ -56,5 +65,5 @@ def build_app(services: Services, voice: Voice) -> FastAPI:
     app = FastAPI(title="Margaret Care Simulator")
     app.include_router(create_router(services.conversation, services.review, voice, OPENING_LINE))
     register_error_handlers(app)
-    app.mount("/", StaticFiles(directory=PROJECT_ROOT / "static", html=True))
+    app.mount("/", FreshStaticFiles(directory=PROJECT_ROOT / "static", html=True))
     return app
