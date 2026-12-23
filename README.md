@@ -2,7 +2,36 @@
 
 A voice prototype where a care student practises a difficult conversation with Margaret, a fictional 82-year-old resident with mild memory loss who doesn't want a shower.
 
-**Status:** Phase 4 of 6. Margaret reacts to how you treat her, the role play stops if the student seems genuinely distressed, and each session ends with short feedback and its cost. See `plan.md` for what comes next.
+Margaret reacts to how she is treated, and her face shows it. If the student seems genuinely distressed, the role play stops and they are sent to a trainer. Each visit ends with short feedback on communication, consent and dignity. Getting her to say yes is not the goal; treating her well is.
+
+This is a prototype. No care professional has reviewed it yet.
+
+## How it works
+
+```mermaid
+flowchart TD
+    A[Student speaks] --> B[Browser turns speech into text]
+    B --> C{Clear distress phrase?}
+    C -- yes --> S[Role play stops, a different voice sends the student to a trainer]
+    C -- no --> D[Gemini gets her character, trust score and the whole conversation]
+    D --> E{AI notices distress?}
+    E -- yes --> S
+    E -- no --> F[Code turns behaviour labels into a new trust score]
+    F --> G[Her face and voice reply]
+    G --> A
+    G -- finish --> H[AI coach writes feedback, code removes invented quotes]
+```
+
+| Folder | What it holds |
+|---|---|
+| `app/domain` | The rules: trust, distress, session, feedback |
+| `app/services` | The steps: run a conversation, review it |
+| `app/adapters` | Gemini, the Kokoro voice, storage in memory |
+| `app/prompts` | Who Margaret is, and how the coach gives feedback |
+| `static` | The web page |
+| `tests`, `tools` | Offline tests, and checks against the real AI |
+
+The full design is in `plan.md`.
 
 ## Run it
 

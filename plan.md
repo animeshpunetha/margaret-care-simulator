@@ -3,7 +3,7 @@
 **Owner:** Animesh Punetha
 **Planned:** 23 December 2026
 **Target submission:** 26 December 2026 (final deadline: 28 December 2026)
-**Status:** Phases 1 to 4 work with the real AI. Her voice (Kokoro) runs well on the laptop, and her portrait is built. Next: final testing and submission.
+**Status:** Built and tested with the real AI. Remaining: submission.
 
 ---
 
@@ -472,7 +472,7 @@ Times are rough estimates of Animesh's own time with AI coding help. Total: abou
 - [x] Create the Python environment and install packages
 - [x] Add `.gitignore` and `.env.example`
 - [x] Put the key in `.env`
-- [ ] Create the GitHub repo
+- [x] Create the GitHub repo
 
 **Done when:** the page opens and a test call to Gemini returns text.
 
@@ -493,7 +493,7 @@ Times are rough estimates of Animesh's own time with AI coding help. Total: abou
 - [x] Behaviour labels returned by the AI
 - [x] `next_trust` and its effect on her behaviour
 - [x] Voice clues: interruptions and speaking speed
-- [ ] Run `tools/try_scenarios.py` with the real AI and tune the prompt
+- [x] Run `tools/try_scenarios.py` with the real AI and tune the prompt
 
 **Done when:** a kind student and a rushed student get clearly different conversations.
 
@@ -519,8 +519,8 @@ Times are rough estimates of Animesh's own time with AI coding help. Total: abou
 
 ### Phase 5: Testing and polish (45 min, 26 Dec)
 - [ ] Run every test in section 13
-- [ ] Final design review using the checklist in section 4
-- [ ] Tidy the page
+- [x] Final design review using the checklist in section 4
+- [x] Tidy the page
 - [x] Replace the robotic voice with Kokoro
 - [x] Measure Kokoro's delay on the laptop: 0.8 s to make 2.2 s of speech, 1.3 s to make 3.9 s
 - [x] Screens designed as a visit to her room: handover at the door, the room, then feedback
@@ -528,10 +528,10 @@ Times are rough estimates of Animesh's own time with AI coding help. Total: abou
 - [x] Portrait with four moods that follow the trust score
 
 ### Phase 6: Submission (1 hour, 26 Dec)
-- [ ] README tested from a fresh copy
+- [x] README tested from a fresh copy
 - [ ] One-page note with measured time and cost
 - [ ] 3-minute video
-- [ ] No API key anywhere in the repo or its history
+- [x] No API key anywhere in the repo or its history
 - [ ] Submit
 
 **If time runs short, cut in this order:** visual polish, live link.
