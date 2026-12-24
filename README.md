@@ -6,6 +6,24 @@ Margaret reacts to how she is treated, and her face shows it. If the student see
 
 This is a prototype. No care professional has reviewed it yet.
 
+## Demo video
+
+[Watch the demo (3 minutes)](demo_video.mp4). It shows a kind student, a rushed student, the feedback, and what happens when a student is distressed. Waiting time is trimmed for length.
+
+## What it looks like
+
+**1. At her door.** The student reads a short handover, then knocks.
+
+<img src="Screenshots/1.png" width="800" alt="Margaret's door beside a short briefing and a button that says Knock on her door">
+
+**2. In her room.** They talk with Margaret by voice, and her face shows how she feels.
+
+<img src="Screenshots/2.png" width="800" alt="Margaret, an older woman with white hair and glasses, sitting in an armchair, with her words and a microphone button below">
+
+**3. If the student is distressed.** The role play pauses, a different voice speaks, and they are sent to a trainer.
+
+<img src="Screenshots/3.png" width="800" alt="A pause screen with a message to speak to a trainer, Australian help numbers, and buttons to end or carry on">
+
 ## How it works
 
 ```mermaid
